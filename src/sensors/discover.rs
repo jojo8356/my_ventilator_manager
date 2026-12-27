@@ -119,9 +119,19 @@ impl SensorSet {
     pub fn mock() -> Self {
         Self {
             sensors: vec![
-                simulated("coretemp:temp1", "coretemp", "Package id 0 (simulé)", MockKind::Cpu),
+                simulated(
+                    "coretemp:temp1",
+                    "coretemp",
+                    "Package id 0 (simulé)",
+                    MockKind::Cpu,
+                ),
                 simulated("thinkpad:temp1", "thinkpad", "CPU (simulé)", MockKind::Cpu),
-                simulated("acpitz:temp1", "acpitz", "Carte mère (simulé)", MockKind::Board),
+                simulated(
+                    "acpitz:temp1",
+                    "acpitz",
+                    "Carte mère (simulé)",
+                    MockKind::Board,
+                ),
             ],
         }
     }

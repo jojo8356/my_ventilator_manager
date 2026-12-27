@@ -63,6 +63,10 @@ fn les_capteurs_simules_resolvent_les_motifs_de_la_configuration() {
             "fan « {} » : motif(s) sans correspondance : {missing:?}",
             fan.cfg.name
         );
-        assert!(!indices.is_empty(), "fan « {} » : aucun capteur", fan.cfg.name);
+        assert!(
+            !indices.is_empty(),
+            "fan « {} » : aucun capteur",
+            fan.cfg.name
+        );
     }
 }
