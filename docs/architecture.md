@@ -66,7 +66,7 @@ dépôt : `tests/api_e2e.rs`, 189 lignes). Chaque dossier ré-exporte son API de
 | `src/util.rs` (165) | — | sysfs/procfs, verrous, conversions | oui |
 | `tests/` | `api_e2e` 189, `cli` 88, `config` 111 | intégration : `api_e2e`, `cli`, `config` (socket réelle, aucun privilège) | non |
 
-`src/` : 10278 lignes ; `tests/` : 388 lignes ; 169 tests
+`src/` : 10582 lignes ; `tests/` : 388 lignes ; 174 tests
 (`#[test]` + `#[tokio::test]`). **Aucun fichier à 200 lignes ou plus.**
 
 Dépendances directes : `anyhow`, `clap` (+`clap_complete`), `env_logger`, `log`,

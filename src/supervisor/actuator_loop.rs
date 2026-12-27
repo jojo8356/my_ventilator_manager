@@ -85,6 +85,9 @@ pub(crate) fn actuator_main(context: &ActuatorContext) -> Result<()> {
             }
             publish(&context.tel[fan], &target, rpm);
 
+            runtime
+                .swing
+                .observe(target.pwm, target.temp_effective, now_ms);
             let osc = runtime
                 .oscillation
                 .observe(target.pwm, target.temp_effective, now_ms);
@@ -111,11 +114,9 @@ pub(crate) fn actuator_main(context: &ActuatorContext) -> Result<()> {
             }
 
             if context.dry_run.load(Ordering::Relaxed) {
-                // Un dry-run n'écrit rien, mais il doit journaliser comme une
-                // écriture réelle : `info` quand la consigne change, `debug` au
-                // simple rappel. Sans le rafraîchissement ci-dessous, `due`
-                // restait vrai à chaque cycle et produisait une ligne de journal
-                // toutes les 750 ms — 4 800 par heure.
+                // Un dry-run n'écrit rien mais journalise comme une écriture
+                // réelle : `info` au changement, `debug` au rappel — sans le
+                // rafraîchissement ci-dessous, une ligne toutes les 750 ms.
                 let level = if changed {
                     log::Level::Info
                 } else {
@@ -193,5 +194,6 @@ pub(crate) fn actuator_main(context: &ActuatorContext) -> Result<()> {
     }
 
     debug!("actionneur {} : arrêt demandé", context.group.index);
+    telemetry::log_curve_suggestions(&context.group.fans, &context.policies, &runtimes);
     Ok(())
 }
