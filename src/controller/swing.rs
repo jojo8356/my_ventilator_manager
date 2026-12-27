@@ -73,7 +73,8 @@ impl SwingWatch {
         }
         self.last_pwm = Some(pwm);
         let direction = if pwm > previous { 1 } else { -1 };
-        if self.direction != 0 && direction != self.direction {
+        let flipped = self.direction != 0 && direction != self.direction;
+        if flipped {
             if let Some((at_ms, temp_at, pwm_at)) = self.last_reversal {
                 let period = now_ms.saturating_sub(at_ms);
                 if period > 0 && period <= MAX_PERIOD_MS {
@@ -81,6 +82,10 @@ impl SwingWatch {
                     self.record(pwm.min(pwm_at), pwm.max(pwm_at), amplitude);
                 }
             }
+        }
+        // La première montée n'est pas un changement de sens, mais elle fixe la
+        // référence : sans cela, la première bascule mesurable serait perdue.
+        if flipped || self.last_reversal.is_none() {
             self.last_reversal = Some((now_ms, temp_c, pwm));
         }
         self.direction = direction;
