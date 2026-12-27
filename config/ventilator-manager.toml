@@ -1,0 +1,147 @@
+# =============================================================================
+#  ventilator-manager — configuration d'exemple
+#  Cible : ThinkPad T560 (20FJ, i7-6600U, ventilateur unique piloté par l'EC)
+# -----------------------------------------------------------------------------
+#  Ce fichier est aussi la configuration *par défaut* embarquée dans le binaire
+#  (`ventilator-manager run` sans `--config`). Copiez-le dans
+#  /etc/ventilator-manager/config.toml pour le personnaliser :
+#      sudo ventilator-manager gen-config --path /etc/ventilator-manager/config.toml
+# =============================================================================
+
+[general]
+# Période d'échantillonnage des capteurs (ms). 500-1000 ms est un bon compromis :
+# plus court ne sert à rien (inertie de l'EC : plusieurs secondes), plus long
+# rend la régulation molle.
+poll_interval_ms = 750
+
+# Réécriture périodique de la consigne même si elle n'a pas changé (ms).
+# Sert à nourrir le watchdog du noyau thinkpad_acpi (< 120 s).
+refresh_ms = 10000
+
+# Au-delà de ce délai sans nouvel échantillon, les capteurs sont considérés
+# comme figés : le contrôle passe en mode dégradé (retour au BIOS).
+sensor_stale_ms = 5000
+
+# Watchdog matériel thinkpad_acpi (s). Si le processus meurt sans rendre la main,
+# l'EC reprend un niveau sûr tout seul. 0 = désarmé (déconseillé).
+arm_watchdog_s = 120
+
+# Rendre la main au BIOS/EC en sortie propre.
+restore_on_exit = true
+
+# Supervision : nombre de redémarrages d'un thread d'actionneur avant mise en
+# quarantaine (ventilateur laissé au BIOS) et backoff exponentiel de base.
+max_restarts = 5
+restart_backoff_ms = 750
+
+# Période du résumé dans les logs (s). 0 = désactivé.
+stats_interval_s = 60
+
+# Anticipation par la charge CPU : montée préventive d'un cran quand la charge
+# dépasse 70 % alors que la température monte déjà. Utile sur un 15 W à faible
+# inertie ; à désactiver si le ventilateur devient nerveux.
+cpu_load_anticipation = false
+
+[backend]
+# auto | hwmon | tpacpi | mock
+kind = "auto"
+
+# -----------------------------------------------------------------------------
+#  Courbes : [pwm, up, down]
+#    pwm  = consigne 0..255 (sur ThinkPad : 8 crans utiles, 255/7 ≈ 36 par cran)
+#    up   = température °C à laquelle on MONTE à ce niveau
+#    down = température °C à laquelle on REDESCEND au niveau précédent (<= up)
+#  Le *premier* niveau est le plancher : il n'a pas de niveau précédent, donc son
+#  `down` n'est jamais lu (il est ramené à `up` au chargement). Écrire 46 en face
+#  de `[0, 0, 46]` ne change rien — c'est un repère de lecture, pas un seuil.
+#  Un ThinkPad accepte 36 → cran 1, 73 → cran 2, ... 255 → cran 7.
+# -----------------------------------------------------------------------------
+
+[curves.balanced]
+levels = [
+    [0, 0, 46],
+    [40, 50, 47],
+    [73, 56, 53],
+    [110, 62, 59],
+    [146, 68, 65],
+    [182, 74, 71],
+    [219, 80, 77],
+    [255, 86, 83],
+]
+
+[curves.silent]
+levels = [
+    [0, 0, 48],
+    [36, 54, 51],
+    [73, 60, 57],
+    [110, 66, 63],
+    [146, 72, 69],
+    [182, 78, 75],
+    [219, 84, 81],
+    [255, 90, 86],
+]
+
+[curves.performance]
+levels = [
+    [73, 0, 44],
+    [110, 48, 45],
+    [146, 55, 52],
+    [182, 62, 59],
+    [219, 70, 66],
+    [255, 78, 74],
+]
+
+# -----------------------------------------------------------------------------
+#  Ventilateurs
+#  `device = "auto"` prend le premier backend détecté (tpacpi, sinon hwmon).
+#  Pour viser explicitement un backend : "thinkpad:tpacpi" ou "thinkpad:pwm1"
+#  (voir `ventilator-manager list`).
+# -----------------------------------------------------------------------------
+
+[[fan]]
+name = "cpu"
+device = "auto"
+curve = "balanced"
+
+# Motifs de capteurs (préfixe/sous-chaîne de l'identifiant ou du libellé).
+# Alias disponibles : cpu, gpu, carte, ssd, wifi, batterie.
+sensors = ["coretemp", "thinkpad:temp1", "acpitz"]
+
+# Lissage exponentiel de la température (s). 0 = pas de lissage.
+# 4 s absorbe les pics d'une seconde (ouverture d'onglet, compilation) sans
+# retarder la réponse à une vraie montée en charge.
+smoothing_s = 4.0
+
+# Anticipation : °C virtuels ajoutés quand la température monte vite (s).
+# Évite le dépassement thermique en devançant l'inertie de l'EC.
+anticipation_s = 3.0
+
+# Décalage appliqué à la température utilisée (pour égaliser deux capteurs).
+temp_offset_c = 0.0
+
+# Bornes de consigne. min_pwm > 0 garde le ventilateur en rotation (pas de
+# démarrages/arrêts répétés, qui s'entendent et usent le roulement).
+min_pwm = 0
+max_pwm = 255
+
+# Garde-fous thermiques : 92 °C → dernier cran, 97 °C → plein régime non régulé.
+emergency_c = 92
+panic_c = 97
+
+# « Coup de fouet » de démarrage : si le ventilateur était à l'arrêt, on envoie
+# kick_pwm pendant kick_ms avant de revenir à la consigne (vaincre l'inertie).
+# 0 = désactivé (inutile sur un ThinkPad, l'EC gère lui-même son ramp-up).
+kick_pwm = 0
+kick_ms = 4000
+
+# Temps minimal avant de redescendre d'un cran (anti-yo-yo).
+min_dwell_ms = 6000
+
+# Pentes maximales en unités PWM par cycle. 0 = pas de limite.
+# 36 = un cran ThinkPad par cycle : montée progressive, sans « woosh ».
+max_step_up = 0
+max_step_down = 36
+
+# Sécurité tachymétrique : si le tachymètre lit 0 alors que la consigne est
+# >= 40, on monte d'un cran et on réessaie (ventilateur bloqué ?).
+rpm_guard = true
