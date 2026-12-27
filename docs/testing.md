@@ -66,6 +66,12 @@ remplissent) et le drapeau d'arrêt (remis à zéro par `signals::reset`).
 | `format` | oui | `cargo fmt --check` |
 | `audit` | non | `cargo audit` sur les dépendances |
 
+Les jobs qui vérifient le code recompilent le crate avant de mesurer
+(`cargo clean -p ventilator-manager`). Sans cela, `Swatinem/rust-cache` peut
+restaurer des artefacts plus récents que les sources : `cargo` ne compile rien,
+et un contrôle d'avertissement réussit sans avoir rien regardé — constaté sur ce
+dépôt, 3 s au lieu de 60 s, avec un avertissement bien présent dans le code.
+
 Deux jobs seulement restent *informatifs* : le lint de style, qui signale sans
 interdire, et l'audit, qui dépend du réseau. Les autres bloquent, et c'est
 délibéré : depuis que le formatage et la MSRV sont passés au vert, un retour au

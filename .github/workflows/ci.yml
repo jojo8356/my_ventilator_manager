@@ -35,6 +35,8 @@ jobs:
         with:
           toolchain: ${{ matrix.rust }}
       - uses: Swatinem/rust-cache@v2
+      - name: Recompiler le crate (le cache ne doit pas masquer le code du jour)
+        run: cargo clean -p ventilator-manager
       - name: Compilation de toutes les cibles
         run: cargo build --all-targets --verbose
       - name: Tests unitaires et d'intégration
@@ -49,6 +51,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.85.0
       - uses: Swatinem/rust-cache@v2
+      - name: Recompiler le crate (le cache ne doit pas masquer le code du jour)
+        run: cargo clean -p ventilator-manager
       - name: Version testée
         run: rustc -V
       - name: Compilation avec la version annoncée
@@ -61,6 +65,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+      - name: Recompiler le crate (sans quoi un cache chaud ne produit aucun avertissement)
+        run: cargo clean -p ventilator-manager
       - name: Compilation de toutes les cibles sans avertissement
         shell: bash
         run: |
