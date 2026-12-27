@@ -59,6 +59,7 @@ remplissent) et le drapeau d'arrêt (remis à zéro par `signals::reset`).
 | job | bloquant | rôle |
 |---|---|---|
 | `test` (stable, beta) | oui | compilation, tests, doc testée |
+| `warnings` | oui | `cargo build --all-targets` sans le moindre avertissement |
 | `clippy` (correction) | oui | `clippy::correctness`, `clippy::suspicious` |
 | `docs` | oui | `cargo doc --document-private-items` |
 | `msrv` (1.85) | oui | compile avec la version annoncée dans `Cargo.toml` |

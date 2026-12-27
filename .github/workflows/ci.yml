@@ -4,8 +4,9 @@ name: CI
 # dépendances. Sont **bloquants** les contrôles dont l'échec est toujours un vrai
 # défaut : tests (stable et beta), clippy de correction et de code suspect,
 # documentation, formatage, et compilation avec la version minimale annoncée.
-# Seuls le lint de style (`clippy::pedantic`, `nursery`) et l'audit réseau
-# restent informatifs : des signaux, pas des verdicts. Voir docs/testing.md.
+# La compilation ne doit produire aucun avertissement. Seuls le lint de style
+# (`clippy::pedantic`, `nursery`) et l'audit réseau restent informatifs : des
+# signaux, pas des verdicts. Voir docs/testing.md.
 
 on:
   push:
@@ -52,6 +53,23 @@ jobs:
         run: rustc -V
       - name: Compilation avec la version annoncée
         run: cargo build --all-targets
+
+  warnings:
+    name: Aucun avertissement
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Compilation de toutes les cibles sans avertissement
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo build --all-targets 2>&1 | tee /tmp/build.log
+          if grep -E "^warning" /tmp/build.log; then
+            echo "::error::des avertissements de compilation subsistent"
+            exit 1
+          fi
 
   clippy:
     name: Clippy (correction)

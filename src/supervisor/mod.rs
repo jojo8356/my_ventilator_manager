@@ -45,7 +45,6 @@ mod telemetry;
 pub use options::RunOptions;
 pub use plan::{Group, Plan};
 pub use run::run;
-pub(crate) use run::{restore_on_exit, watchdog_seconds};
 /// État partagé et consigne manuelle : exposés publiquement pour que la
 /// bibliothèque (et ses tests d'intégration) puissent construire un superviseur
 /// simulé et vérifier ce que l'API a réellement écrit.
