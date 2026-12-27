@@ -1,5 +1,4 @@
 //! Résolution des descripteurs : un backend par ventilateur déclaré.
-use super::*;
 use crate::config::Config;
 use crate::devices::DeviceSpec;
 use anyhow::{Result, bail};

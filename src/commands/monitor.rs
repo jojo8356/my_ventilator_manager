@@ -3,7 +3,6 @@ use super::*;
 use crate::cli::Cli;
 use crate::monitor::MonitorOptions;
 use anyhow::Result;
-use clap::{CommandFactory, Parser};
 use std::time::Duration;
 
 pub(crate) fn cmd_monitor(

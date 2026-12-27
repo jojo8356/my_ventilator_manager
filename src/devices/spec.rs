@@ -1,5 +1,4 @@
 //! Descripteur d'un ventilateur physique (ce qu'il faut pour l'ouvrir).
-use super::*;
 use crate::backend::{FanBackend, HwmonFan, MockFan, TpacpiFan};
 use anyhow::Result;
 use std::path::PathBuf;

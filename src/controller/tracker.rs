@@ -1,5 +1,4 @@
 //! Lissage exponentiel, estimation de pente et anticipation.
-use super::*;
 
 /// Lissage exponentiel + estimation de pente, avec anticipation.
 ///

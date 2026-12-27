@@ -1,5 +1,4 @@
 //! Analyse des mesures : proposition de courbe, gardes de plausibilité.
-use super::*;
 
 /// Déduplique les paliers qui produisent (à peu près) le même régime, puis
 /// répartit les seuils de température de façon monotone.

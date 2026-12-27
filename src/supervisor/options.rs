@@ -1,5 +1,4 @@
 //! Options d'exécution (durée, redémarrages, statistiques).
-use super::*;
 use std::net::SocketAddr;
 use std::time::Duration;
 

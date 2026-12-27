@@ -1,5 +1,4 @@
 //! hwmon : ouverture d'un canal `pwmN` et helpers d'écriture.
-use super::*;
 use crate::util;
 use anyhow::{Result, bail};
 use std::path::{Path, PathBuf};

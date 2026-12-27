@@ -1,5 +1,4 @@
 //! Types de capteurs et lecture d'un capteur unique.
-use super::*;
 use crate::util;
 use std::path::PathBuf;
 

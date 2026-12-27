@@ -1,5 +1,4 @@
 //! Pourquoi une consigne a été choisie (journalisation et télémétrie).
-use super::*;
 
 /// Pourquoi une consigne a été choisie (utile dans les logs et le moniteur).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

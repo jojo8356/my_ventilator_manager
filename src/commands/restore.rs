@@ -3,7 +3,6 @@ use super::*;
 use crate::cli::Cli;
 use crate::config::Config;
 use anyhow::{Context, Result};
-use clap::{CommandFactory, Parser};
 use log::warn;
 
 pub(crate) fn cmd_restore(cli: &Cli) -> Result<std::process::ExitCode> {

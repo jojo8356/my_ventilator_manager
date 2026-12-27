@@ -1,5 +1,4 @@
 //! Mode courant d'un ventilateur et capacités déclarées par un backend.
-use super::*;
 
 /// Mode de fonctionnement courant d'un ventilateur.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -1,5 +1,4 @@
 //! Politique de régulation d'un ventilateur (immuable pendant l'exécution).
-use super::*;
 use crate::config::ResolvedFan;
 use crate::curve::{self, Curve, StepLimits};
 

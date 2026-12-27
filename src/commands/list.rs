@@ -2,7 +2,6 @@
 use super::*;
 use crate::cli::Cli;
 use anyhow::Result;
-use clap::{CommandFactory, Parser};
 
 pub(crate) fn cmd_list(cli: &Cli) -> Result<std::process::ExitCode> {
     let cfg = load_config(cli)?;

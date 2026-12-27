@@ -1,5 +1,4 @@
 //! Charge CPU (écart de `cpu` dans `/proc/stat`) et moyenne mobile.
-use super::*;
 use crate::util;
 
 /// Échantillonneur de charge CPU basé sur `/proc/stat`.

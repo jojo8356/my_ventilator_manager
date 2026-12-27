@@ -3,7 +3,6 @@ use super::*;
 use crate::cli::Cli;
 use crate::config::Config;
 use anyhow::Result;
-use clap::{CommandFactory, Parser};
 
 pub(crate) fn cmd_check(cli: &Cli) -> Result<std::process::ExitCode> {
     let mut checks: Vec<(bool, String)> = Vec::new();

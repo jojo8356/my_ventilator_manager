@@ -1,5 +1,4 @@
 //! Types désérialisés : backend, nombres tolérants, section `[general]`.
-use super::*;
 use anyhow::{Result, bail};
 use serde::{Deserialize, Deserializer};
 
