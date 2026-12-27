@@ -10,9 +10,10 @@ pub struct Restorer {
 }
 
 impl Restorer {
-    /// `enabled = false` (via `general.restore_on_exit = false`) laisse les
-    /// ventilateurs dans leur dernier état : à ne faire que si un autre
-    /// gestionnaire (BIOS, `thinkfan`) reprend la main.
+    /// `enabled = false` laisse les ventilateurs dans leur dernier état. Deux
+    /// raisons : `general.restore_on_exit = false`, parce qu'un autre
+    /// gestionnaire (BIOS, `thinkfan`) reprend la main ; ou l'exécution en
+    /// `--dry-run`, où rien n'a été écrit, donc il n'y a rien à défaire.
     pub fn new(specs: Vec<DeviceSpec>, enabled: bool) -> Self {
         Self { specs, enabled }
     }
@@ -20,7 +21,8 @@ impl Restorer {
     fn restore(&self) {
         if !self.enabled {
             debug!(
-                "restore_on_exit=false : {} ventilateur(s) laissé(s) au dernier état connu",
+                "aucune remise au BIOS (restore_on_exit = false, ou --dry-run) : \
+                 {} ventilateur(s) laissé(s) au dernier état connu",
                 self.specs.len()
             );
             return;

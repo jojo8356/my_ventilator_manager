@@ -92,7 +92,18 @@ pub(crate) fn actuator_main(context: &ActuatorContext) -> Result<()> {
             }
 
             if context.dry_run.load(Ordering::Relaxed) {
-                info!(
+                // Un dry-run n'écrit rien, mais il doit journaliser comme une
+                // écriture réelle : `info` quand la consigne change, `debug` au
+                // simple rappel. Sans le rafraîchissement ci-dessous, `due`
+                // restait vrai à chaque cycle et produisait une ligne de journal
+                // toutes les 750 ms — 4 800 par heure.
+                let level = if changed {
+                    log::Level::Info
+                } else {
+                    log::Level::Debug
+                };
+                log::log!(
+                    level,
                     "[dry-run] « {} » → PWM {} (niveau {}, {:.1} °C, {})",
                     policy.fan_name,
                     target.pwm,
@@ -101,6 +112,7 @@ pub(crate) fn actuator_main(context: &ActuatorContext) -> Result<()> {
                     target.reason.label()
                 );
                 runtime.last_written_pwm = Some(target.pwm);
+                last_refresh = Instant::now();
                 continue;
             }
 
