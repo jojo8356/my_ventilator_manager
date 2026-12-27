@@ -1,0 +1,71 @@
+//! Tests du guetteur de yo-yo.
+use super::oscillation::MIN_REVERSALS;
+use super::*;
+
+/// Alterne 0 et 36 toutes les 10 s, comme le fait le profil `silent` sur une
+/// machine qui ne tient pas le repos ventilateur arrêté.
+fn flap(watch: &mut OscillationWatch, from: u64, to: u64) -> Vec<(u64, Oscillation)> {
+    let mut seen = Vec::new();
+    for step in from..=to {
+        let pwm = if step % 2 == 0 { 0 } else { 36 };
+        if let Some(osc) = watch.observe(pwm, step * 10_000) {
+            seen.push((step * 10_000, osc));
+        }
+    }
+    seen
+}
+
+#[test]
+fn stable_command_is_silent() {
+    let mut watch = OscillationWatch::new();
+    for step in 0..100u64 {
+        assert_eq!(watch.observe(73, step * 750), None);
+    }
+}
+
+#[test]
+fn slow_moves_are_not_a_yo_yo() {
+    let mut watch = OscillationWatch::new();
+    // Un changement toutes les 60 s : deux bascules au plus par fenêtre.
+    let mut pwm = 0;
+    for step in 0..40u64 {
+        assert_eq!(watch.observe(pwm, step * 60_000), None);
+        pwm = if pwm == 0 { 36 } else { 0 };
+    }
+}
+
+#[test]
+fn flapping_after_five_reversals() {
+    let mut watch = OscillationWatch::new();
+    // 0 → 36 → 0 → 36 → 0 → 36 : cinq changements de sens au sixième changement,
+    // soit 60 s après le début.
+    let seen = flap(&mut watch, 0, 6);
+    assert_eq!(seen.len(), 1);
+    assert_eq!(seen[0].0, 60_000);
+    assert_eq!(seen[0].1.reversals, MIN_REVERSALS);
+    assert_eq!(seen[0].1.window_s, 120);
+}
+
+#[test]
+fn cooldown_holds_then_expires() {
+    let mut watch = OscillationWatch::new();
+    assert_eq!(flap(&mut watch, 0, 6).len(), 1, "premier constat à 60 s");
+    // Le yo-yo continue : silence jusqu'à dix minutes après le premier constat.
+    for step in 7..=65u64 {
+        let pwm = if step % 2 == 0 { 0 } else { 36 };
+        assert_eq!(watch.observe(pwm, step * 10_000), None, "à {} s", step * 10);
+    }
+    let seen = flap(&mut watch, 66, 66);
+    assert_eq!(seen.len(), 1, "le délai de garde expire à 660 s");
+    assert_eq!(seen[0].0, 660_000);
+}
+
+#[test]
+fn a_climb_never_counts_as_reversal() {
+    let mut watch = OscillationWatch::new();
+    // Montée franche 0 → 255 cran par cran, puis palier : aucun changement de sens.
+    let climb = [0u8, 36, 73, 110, 146, 182, 219, 255, 255, 255];
+    for (step, pwm) in climb.into_iter().enumerate() {
+        assert_eq!(watch.observe(pwm, step as u64 * 5_000), None);
+    }
+}

@@ -25,6 +25,9 @@ pub struct Runtime {
     pub zero_rpm_streak: u32,
     pub consecutive_errors: u32,
     pub last_sample_ms: Option<u64>,
+    /// Guetteur de yo-yo : la consigne change-t-elle de sens plus vite que
+    /// l'inertie thermique ne peut répondre ?
+    pub oscillation: OscillationWatch,
 }
 
 impl Runtime {
@@ -38,6 +41,7 @@ impl Runtime {
             zero_rpm_streak: 0,
             consecutive_errors: 0,
             last_sample_ms: None,
+            oscillation: OscillationWatch::new(),
         }
     }
 }

@@ -181,6 +181,61 @@ Ces courbes sont un point de départ raisonnable, **pas** une vérité mesurée 
 
 ---
 
+### Le cycle limite, mesuré sur un T560
+
+Un profil `silent` peut avoir une bande d'hystérésis **plus étroite que l'inertie
+de la machine**. Relevé réel, 600 s, ventilateur `thinkpad:tpacpi`, aucune erreur
+d'écriture :
+
+| | valeur |
+|---|---|
+| changements de consigne | 26 |
+| dont changements de **sens** | 15 (un toutes les 40 s) |
+| température pendant l'alternance | 50,6 → 56,0 °C en ~10 s |
+| temps passé à 0 tr/min | 59 s |
+
+Le mécanisme est arithmétique : à 50 °C, `silent` demande PWM 0 ; le ventilateur
+s'arrête, le châssis emmagasine **+6 °C en dix secondes** ; 54 °C franchit le
+seuil de montée du cran 1 ; le ventilateur repart, la température retombe sous
+51 °C — et la boucle recommence. **L'effet d'une commande dépasse la bande qui
+décide de cette commande** : aucun réglage de seuil ne peut stabiliser cela tant
+que la bande reste plus étroite que la réponse.
+
+Rejouer `tracker` et `advance` sur un modèle thermique calé sur ce même relevé
+donne, sur 600 s simulées :
+
+| réglage | bascules | T moyenne | temps à 0 tr/min |
+|---|---:|---:|---:|
+| plancher 0, anticipation 3 s (actuel) | 16 | 60,3 °C | 54 s |
+| anticipation 0 | 11 | 60,8 °C | 60 s |
+| résidence 25 s | 11 | 59,8 °C | 52 s |
+| **`min_pwm = 36`** | **6** | **58,2 °C** | 0 s |
+| `min_pwm = 36` + anticipation 0 | **3** | 58,5 °C | 0 s |
+
+Deux enseignements contre-intuitifs. D'abord, **ne jamais arrêter le ventilateur
+refroidit** : chaque arrêt laisse le châssis emmagasiner de la chaleur, et la
+moyenne monte de 2 °C. Ensuite, l'anticipation (3 s de pente) travaille sur un
+capteur bruité à ±1,5 °C et fabrique des bascules qui n'existent pas : elle est
+utile sur un pic franc, néfaste sur du bruit.
+
+Concrètement, sur une machine qui ne tient pas le repos à l'arrêt :
+
+```toml
+[[fans]]
+min_pwm = 36        # le cran 1 en permanence : silence stable plutôt que 0 ↔ 2 400 tr/min
+anticipation_s = 0  # ou 1.0 si les pics de charge sont francs
+min_dwell_ms = 25000
+```
+
+Le programme détecte désormais ce régime tout seul et le dit, au plus une fois
+toutes les dix minutes :
+
+```
+WARN supervisor::actuator_loop: « cpu » : 5 changements de sens en 120 s à 52 °C —
+la bande de la courbe est plus étroite que l'inertie thermique ; voir `min_pwm`,
+`min_dwell_ms` et `anticipation_s`
+```
+
 ## 7. Protocole de validation (20 minutes, un changement à la fois)
 
 ```bash
