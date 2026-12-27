@@ -90,5 +90,10 @@ rouge y serait un vrai défaut, pas du bruit de fond.
    explique *le risque* couvert.
 3. Pas de matériel, pas de root, pas de `sleep` long : le test doit tenir en
    quelques millisecondes et fonctionner en parallèle.
-4. Un correctif de sécurité **arrive avec** son test ; `SECURITY.md` liste la
+4. État global (monde simulé, tampon de journal) : le test prend
+   `mock::test_guard()` ou `BUFFER_LOCK`. Sans cela, deux tests se marchent
+   dessus et le résultat dépend de l'ordonnancement des threads — c'est
+   exactement pourquoi `fan_stops_below_stall_pwm` échouait une fois sur cinq
+   alors que tout le reste était vert.
+5. Un correctif de sécurité **arrive avec** son test ; `SECURITY.md` liste la
    correspondance garantie → test.

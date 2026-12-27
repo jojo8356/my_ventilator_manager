@@ -143,12 +143,26 @@ pub fn reset() {
     w.auto = true;
 }
 
+/// Verrou de test : le monde simulé est **global au processus**, donc tout test
+/// qui le pilote doit le tenir — sinon l'un met `PWM 255` pendant que l'autre
+/// attend l'arrêt du ventilateur. Exposé au crate pour que les tests des
+/// backends le partagent, comme `BUFFER_LOCK` pour le tampon de journal.
+#[cfg(test)]
+pub(crate) fn test_guard() -> std::sync::MutexGuard<'static, ()> {
+    static LOCK: Mutex<()> = Mutex::new(());
+    match LOCK.lock() {
+        Ok(guard) => guard,
+        Err(poisoned) => poisoned.into_inner(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn fan_spins_with_pwm_and_cools() {
+        let _guard = test_guard();
         reset();
         set_pwm(255);
         for step in 0..40 {
@@ -170,6 +184,7 @@ mod tests {
 
     #[test]
     fn fan_stops_below_stall_pwm() {
+        let _guard = test_guard();
         reset();
         set_pwm(0);
         for step in 0..40 {
