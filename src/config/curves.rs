@@ -2,7 +2,6 @@
 use super::*;
 use crate::curve::{builtin, Curve, Level};
 use anyhow::{Context, Result, bail};
-use serde::{Deserialize, Deserializer};
 use std::collections::BTreeMap;
 
 impl Config {

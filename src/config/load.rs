@@ -2,7 +2,6 @@
 use super::*;
 use crate::util;
 use anyhow::{Context, Result};
-use serde::{Deserialize, Deserializer};
 use std::path::{Path, PathBuf};
 
 impl Config {

@@ -2,7 +2,7 @@
 use super::*;
 use crate::curve::{Curve, Level};
 use anyhow::{Context, Result, bail};
-use serde::{Deserialize, Deserializer};
+use serde::Deserialize;
 
 /// Courbe telle qu'écrite dans le TOML (triplets `[pwm, up, down]`).
 #[derive(Clone, Debug, Deserialize)]

@@ -1,7 +1,6 @@
 //! Validation de la configuration (tout ce qui est vérifiable hors matériel).
 use super::*;
 use anyhow::{Result, bail};
-use serde::{Deserialize, Deserializer};
 
 impl Config {
     /// Vérifie la cohérence de la configuration et renvoie une erreur explicite

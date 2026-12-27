@@ -1,7 +1,7 @@
 //! Vue agrégée de la configuration et politique résolue d'un ventilateur.
 use super::*;
 use crate::curve::Curve;
-use serde::{Deserialize, Deserializer};
+use serde::Deserialize;
 use std::collections::BTreeMap;
 
 /// Configuration complète.
