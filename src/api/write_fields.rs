@@ -30,8 +30,7 @@ pub fn fields_from(headers: &HeaderMap, body: &Bytes) -> Result<Fields, ApiError
             body.len()
         )));
     }
-    let text =
-        std::str::from_utf8(body).map_err(|_| ApiError::bad_request("corps non UTF-8"))?;
+    let text = std::str::from_utf8(body).map_err(|_| ApiError::bad_request("corps non UTF-8"))?;
     let content_type = headers
         .get(header::CONTENT_TYPE)
         .and_then(|value| value.to_str().ok());
@@ -112,7 +111,10 @@ mod tests {
     fn query_is_a_fallback_for_the_body() {
         let mut query = QueryMap::new();
         query.insert("pwm".to_string(), "42".to_string());
-        assert_eq!(pick(&parse_form("pwm=7"), &query, "pwm"), Some("7".to_string()));
+        assert_eq!(
+            pick(&parse_form("pwm=7"), &query, "pwm"),
+            Some("7".to_string())
+        );
         assert_eq!(pick(&parse_form(""), &query, "pwm"), Some("42".to_string()));
         assert_eq!(pick(&parse_form(""), &query, "absent"), None);
     }

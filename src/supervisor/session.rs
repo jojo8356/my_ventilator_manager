@@ -1,15 +1,15 @@
 //! État d'une exécution et cycle de vie des threads d'actionneurs.
 use super::*;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
-use std::thread::JoinHandle;
-use std::time::{Duration, Instant};
-use anyhow::Result;
-use log::{error, info, warn};
 use crate::controller::Policy;
 use crate::devices::DeviceSpec;
 use crate::signals;
 use crate::util;
+use anyhow::Result;
+use log::{error, info, warn};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+use std::thread::JoinHandle;
+use std::time::{Duration, Instant};
 
 /// Tout ce qu'il faut pour lancer ou relancer un actionneur.
 pub(crate) struct Session {
@@ -120,7 +120,10 @@ impl Session {
                 .restart_backoff
                 .saturating_mul(factor as u32)
                 .min(Duration::from_secs(5));
-            info!("redémarrage de l'actionneur {group_index} dans {} ms", delay.as_millis());
+            info!(
+                "redémarrage de l'actionneur {group_index} dans {} ms",
+                delay.as_millis()
+            );
             let deadline = Instant::now() + delay;
             while Instant::now() < deadline && !signals::stop_requested() {
                 std::thread::sleep(Duration::from_millis(100));

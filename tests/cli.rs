@@ -51,7 +51,14 @@ fn an_unknown_log_format_is_refused() {
 
 #[test]
 fn the_token_and_the_token_file_are_mutually_exclusive() {
-    assert!(parse(&["run", "--api-token", "secret", "--api-token-file", "/tmp/jeton"]).is_err());
+    assert!(parse(&[
+        "run",
+        "--api-token",
+        "secret",
+        "--api-token-file",
+        "/tmp/jeton"
+    ])
+    .is_err());
     assert!(parse(&["run", "--api-token", "secret"]).is_ok());
     assert!(parse(&["run", "--api-token-file", "/tmp/jeton"]).is_ok());
 }

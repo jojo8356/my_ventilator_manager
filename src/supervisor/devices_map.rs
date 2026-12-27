@@ -1,8 +1,8 @@
 //! Résolution des descripteurs : un backend par ventilateur déclaré.
 use super::*;
-use anyhow::{bail, Result};
 use crate::config::Config;
 use crate::devices::DeviceSpec;
+use anyhow::{bail, Result};
 
 /// Associe chaque ventilateur de la configuration à un backend détecté.
 pub(crate) fn map_devices(config: &Config, specs: &[DeviceSpec]) -> Result<Vec<DeviceSpec>> {
@@ -27,11 +27,7 @@ pub(crate) fn map_devices(config: &Config, specs: &[DeviceSpec]) -> Result<Vec<D
                     "fan « {} » : backend « {} » inconnu (disponibles : {})",
                     fan.name,
                     selector,
-                    specs
-                        .iter()
-                        .map(|s| s.id())
-                        .collect::<Vec<_>>()
-                        .join(", ")
+                    specs.iter().map(|s| s.id()).collect::<Vec<_>>().join(", ")
                 ),
             }
         };

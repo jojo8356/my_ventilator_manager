@@ -1,7 +1,7 @@
 //! Garde-fous du superviseur : watchdog matériel et quarantaine.
 use super::*;
-use log::{error, warn};
 use crate::devices::DeviceSpec;
+use log::{error, warn};
 
 /// Met un groupe en quarantaine : on ne pilote plus, on rend la main au BIOS.
 pub(crate) fn quarantaine(plan: &Plan, group: &Group, cause: &str) {
@@ -31,10 +31,9 @@ pub(crate) fn arm_watchdog(specs: &[DeviceSpec], seconds: u32) -> Vec<String> {
                             "watchdog matériel armé à {seconds} s sur {}",
                             spec.id()
                         )),
-                        Err(err) => notes.push(format!(
-                            "watchdog impossible sur {} : {err:#}",
-                            spec.id()
-                        )),
+                        Err(err) => {
+                            notes.push(format!("watchdog impossible sur {} : {err:#}", spec.id()))
+                        }
                     }
                 }
             }

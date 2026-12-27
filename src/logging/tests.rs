@@ -10,7 +10,9 @@ fn dates_are_converted() {
     // 2026-12-27T00:00:00Z = 20 809 jours après l'époque.
     let at = UNIX_EPOCH + Duration::from_secs(1_798_329_600);
     assert_eq!(iso8601(at), "2026-12-27T00:00:00.000Z");
-    let at = UNIX_EPOCH + Duration::from_secs(1_798_329_600 + 3_600 + 60 + 7) + Duration::from_millis(412);
+    let at = UNIX_EPOCH
+        + Duration::from_secs(1_798_329_600 + 3_600 + 60 + 7)
+        + Duration::from_millis(412);
     assert_eq!(iso8601(at), "2026-12-27T01:01:07.412Z");
     assert_eq!(hhmmss_ms(at), "01:01:07.412");
 }
@@ -25,8 +27,17 @@ fn epoch_and_leap_day() {
 #[test]
 fn json_lines_carry_level_and_target() {
     let at = UNIX_EPOCH + Duration::from_secs(1_798_329_600);
-    let line = json_line(Level::Warn, "ventilator_manager::api::routes", "coucou \"x\"", at, 1234);
-    assert!(line.starts_with(r#"{"ts":"2026-12-27T00:00:00.000Z","level":"warn""#), "{line}");
+    let line = json_line(
+        Level::Warn,
+        "ventilator_manager::api::routes",
+        "coucou \"x\"",
+        at,
+        1234,
+    );
+    assert!(
+        line.starts_with(r#"{"ts":"2026-12-27T00:00:00.000Z","level":"warn""#),
+        "{line}"
+    );
     assert!(line.contains(r#""target":"api::routes""#), "{line}");
     assert!(line.contains(r#""msg":"coucou \"x\"""#), "{line}");
     assert!(line.contains(r#""uptime_ms":1234"#), "{line}");
@@ -41,7 +52,13 @@ fn text_lines_stay_readable() {
 
 #[test]
 fn level_names_map_both_ways() {
-    for level in [Level::Error, Level::Warn, Level::Info, Level::Debug, Level::Trace] {
+    for level in [
+        Level::Error,
+        Level::Warn,
+        Level::Info,
+        Level::Debug,
+        Level::Trace,
+    ] {
         assert_eq!(rank_from_name(level_name(level)), Some(level_rank(level)));
     }
     assert_eq!(rank_from_name("nawak"), None);
@@ -52,9 +69,27 @@ use super::*;
 #[test]
 fn lines_are_filtered_and_ordered() {
     buffer::clear();
-    buffer::push(Level::Info, "ventilator_manager::curve", "premier", UNIX_EPOCH, 10);
-    buffer::push(Level::Warn, "ventilator_manager::api", "deuxième", UNIX_EPOCH, 20);
-    buffer::push(Level::Error, "ventilator_manager::backend", "troisième", UNIX_EPOCH, 30);
+    buffer::push(
+        Level::Info,
+        "ventilator_manager::curve",
+        "premier",
+        UNIX_EPOCH,
+        10,
+    );
+    buffer::push(
+        Level::Warn,
+        "ventilator_manager::api",
+        "deuxième",
+        UNIX_EPOCH,
+        20,
+    );
+    buffer::push(
+        Level::Error,
+        "ventilator_manager::backend",
+        "troisième",
+        UNIX_EPOCH,
+        30,
+    );
 
     let all = buffer::recent(10, 5);
     assert_eq!(all.len(), 3);
@@ -76,7 +111,12 @@ fn lines_are_filtered_and_ordered() {
 fn messages_cannot_forge_log_lines() {
     // Injection de journal : un message contenant un saut de ligne ne doit pas
     // pouvoir fabriquer une fausse entrée (« log forging »).
-    let line = text_line(Level::Info, "supervisor::run", "ok\nERROR faux incident", UNIX_EPOCH);
+    let line = text_line(
+        Level::Info,
+        "supervisor::run",
+        "ok\nERROR faux incident",
+        UNIX_EPOCH,
+    );
     assert!(!line.contains('\n'), "ligne multi-lignes : {line}");
     assert!(line.contains("\\n"), "{line}");
     assert_eq!(sanitise("a\tb\u{7}c"), "a\\tb\\u{0007}c");
@@ -111,7 +151,13 @@ fn level_names_are_mapped_both_ways() {
 fn the_buffer_never_grows_past_its_capacity() {
     buffer::clear();
     for index in 0..(CAPACITY + 50) {
-        buffer::push(Level::Info, "test", &format!("ligne {index}"), UNIX_EPOCH, index as u64);
+        buffer::push(
+            Level::Info,
+            "test",
+            &format!("ligne {index}"),
+            UNIX_EPOCH,
+            index as u64,
+        );
     }
     assert_eq!(buffer::len(), CAPACITY);
     assert_eq!(buffer::recent(3, 5).len(), 3);
@@ -123,7 +169,8 @@ fn the_buffer_never_grows_past_its_capacity() {
         "la première ligne n'a pas été évincée"
     );
     assert!(
-        kept.iter().any(|line| line.message == format!("ligne {}", CAPACITY + 49)),
+        kept.iter()
+            .any(|line| line.message == format!("ligne {}", CAPACITY + 49)),
         "la dernière ligne n'est pas en tampon"
     );
     buffer::clear();

@@ -1,12 +1,12 @@
 //! Thread d'échantillonnage des capteurs (battement de cœur + données).
 use super::*;
+use crate::mock;
+use crate::sensors::{CpuLoadSampler, SensorSet};
+use crate::util;
+use anyhow::Result;
 use std::sync::Arc;
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
-use anyhow::Result;
-use crate::sensors::{CpuLoadSampler, SensorSet};
-use crate::util;
-use crate::mock;
 
 pub(crate) fn spawn_sampler(
     sensors: Arc<SensorSet>,
@@ -44,7 +44,11 @@ fn sampler_main(sensors: Arc<SensorSet>, shared: Shared, interval: Duration, sim
             let mut state = util::lock(m);
             state.sampler_errors = state.sampler_errors.saturating_add(1);
         }
-        let load = if simulate { Some(mock::load()) } else { cpu.sample() };
+        let load = if simulate {
+            Some(mock::load())
+        } else {
+            cpu.sample()
+        };
 
         seq += 1;
         {

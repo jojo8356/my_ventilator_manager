@@ -1,11 +1,11 @@
 //! Boucle de régulation d'un groupe de ventilateurs.
 use super::*;
-use std::sync::atomic::Ordering;
-use std::time::{Duration, Instant};
-use anyhow::{bail, Result};
-use log::{debug, info, warn};
 use crate::backend::{FanBackend, FanMode};
 use crate::controller::{self, Runtime};
+use anyhow::{bail, Result};
+use log::{debug, info, warn};
+use std::sync::atomic::Ordering;
+use std::time::{Duration, Instant};
 
 pub(crate) fn actuator_main(context: &ActuatorContext) -> Result<()> {
     // 1. Ouvrir les backends du groupe (une seule fois par thread).

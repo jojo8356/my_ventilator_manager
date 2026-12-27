@@ -50,7 +50,13 @@ pub fn evaluate(
 
     // 2. Courbe avec hystérésis, temps de résidence minimal et pentes bornées.
     let before = runtime.state.index;
-    let changed = curve::advance(&policy.curve, &mut runtime.state, temp, now_ms, &policy.limits);
+    let changed = curve::advance(
+        &policy.curve,
+        &mut runtime.state,
+        temp,
+        now_ms,
+        &policy.limits,
+    );
     let mut reason = if !changed {
         Reason::Steady
     } else if runtime.state.index > before {

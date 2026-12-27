@@ -1,9 +1,9 @@
 //! Télémétrie par ventilateur (compteurs) et résumé périodique.
 use super::*;
-use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU32, AtomicU64, AtomicU8, Ordering};
-use log::info;
 use crate::backend::FanMode;
 use crate::controller;
+use log::info;
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU32, AtomicU64, AtomicU8, Ordering};
 
 /// Télémétrie sans verrou d'un ventilateur (lue par le moniteur, `SIGUSR`-libre).
 #[derive(Debug)]

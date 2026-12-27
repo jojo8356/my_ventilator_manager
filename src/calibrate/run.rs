@@ -1,12 +1,12 @@
 //! Déroulé de la calibration : crans forcés, stabilisation, mesures.
 use super::*;
-use std::time::Duration;
-use anyhow::{bail, Result};
-use log::{info, warn};
 use crate::curve::{thinkpad_level_to_pwm, PWM_PER_LEVEL};
 use crate::devices::DeviceSpec;
 use crate::sensors::SensorSet;
 use crate::supervisor::Restorer;
+use anyhow::{bail, Result};
+use log::{info, warn};
+use std::time::Duration;
 
 pub struct CalibrateOptions {
     /// Temps d'attente par palier : l'EC met plusieurs secondes à suivre.

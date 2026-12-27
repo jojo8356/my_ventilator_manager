@@ -1,10 +1,10 @@
 //! Lecture du fichier TOML : emplacements, parsing, fallback intégré.
 use super::*;
-use std::path::{Path, PathBuf};
-use anyhow::Result;
-use serde::{Deserialize, Deserializer};
 use crate::curve::builtin;
 use crate::util;
+use anyhow::Result;
+use serde::{Deserialize, Deserializer};
+use std::path::{Path, PathBuf};
 
 impl Config {
     /// Analyse une configuration depuis une chaîne TOML.

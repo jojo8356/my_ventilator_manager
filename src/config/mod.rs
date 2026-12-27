@@ -24,8 +24,8 @@ mod validate;
 pub use curves::balanced_levels;
 pub use fan::{CurveCfg, FanCfg};
 pub use model::{Config, ResolvedFan};
-pub use types::{BackendCfg, BackendKind, General, RawNum};
 pub(crate) use types::de_f32;
+pub use types::{BackendCfg, BackendKind, General, RawNum};
 
 /// Configuration compilée dans le binaire (`--config baked`).
 pub const BUILTIN_TOML: &str = include_str!("../../config/ventilator-manager.toml");

@@ -34,7 +34,10 @@ impl<'a> Cursor<'a> {
     }
 
     pub(super) fn skip_ws(&mut self) {
-        while matches!(self.peek(), Some(b' ') | Some(b'\t') | Some(b'\r') | Some(b'\n')) {
+        while matches!(
+            self.peek(),
+            Some(b' ') | Some(b'\t') | Some(b'\r') | Some(b'\n')
+        ) {
             self.pos += 1;
         }
     }
@@ -47,7 +50,10 @@ impl<'a> Cursor<'a> {
                 expected as char,
                 byte as char
             ),
-            None => bail!("objet JSON : attendu « {} », fin de requête", expected as char),
+            None => bail!(
+                "objet JSON : attendu « {} », fin de requête",
+                expected as char
+            ),
         }
     }
 

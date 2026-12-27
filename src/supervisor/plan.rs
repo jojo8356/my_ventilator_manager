@@ -1,12 +1,12 @@
 //! Plan d'exécution : un groupe de threads par politique distincte.
 use super::*;
-use std::sync::Arc;
-use anyhow::{bail, Result};
-use log::warn;
 use crate::config::Config;
 use crate::controller::Policy;
 use crate::devices::DeviceSpec;
 use crate::sensors::SensorSet;
+use anyhow::{bail, Result};
+use log::warn;
+use std::sync::Arc;
 
 /// Groupe d'actionneurs : des ventilateurs pilotés par un seul thread.
 #[derive(Clone, Debug)]

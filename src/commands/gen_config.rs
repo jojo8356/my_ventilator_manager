@@ -1,13 +1,12 @@
 //! `gen-config` : écrit une configuration commentée prête à l'emploi.
 use super::*;
-use std::path::PathBuf;
 use anyhow::{bail, Result};
 use clap::{CommandFactory, Parser};
+use std::path::PathBuf;
 
 pub(crate) fn cmd_gen_config(path: Option<PathBuf>, force: bool) -> Result<std::process::ExitCode> {
-    let target = util::expand_tilde(
-        path.unwrap_or_else(|| PathBuf::from(crate::config::SYSTEM_CONFIG)),
-    );
+    let target =
+        util::expand_tilde(path.unwrap_or_else(|| PathBuf::from(crate::config::SYSTEM_CONFIG)));
     if target.exists() && !force {
         bail!(
             "{} existe déjà : utilisez --force pour l'écraser",

@@ -1,8 +1,8 @@
 //! Aiguillage des sous-commandes.
 use super::*;
+use crate::cli::{Cli, Command};
 use anyhow::Result;
 use clap::{CommandFactory, Parser};
-use crate::cli::{Cli, Command};
 
 /// Exécute la sous-commande demandée.
 pub fn dispatch(cli: &Cli) -> Result<std::process::ExitCode> {

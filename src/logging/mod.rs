@@ -55,7 +55,9 @@ pub fn init(format: LogFormat, quiet: bool, verbose: u8) {
         let message = record.args().to_string();
         buffer::push(record.level(), record.target(), &message, at, uptime_ms);
         let line = match format {
-            LogFormat::Json => format::json_line(record.level(), record.target(), &message, at, uptime_ms),
+            LogFormat::Json => {
+                format::json_line(record.level(), record.target(), &message, at, uptime_ms)
+            }
             LogFormat::Text => format::text_line(record.level(), record.target(), &message, at),
         };
         writeln!(buf, "{line}")

@@ -1,20 +1,24 @@
 //! `check` : diagnostic complet (permissions, watchdog, cohérence).
 use super::*;
-use anyhow::Result;
-use clap::{CommandFactory, Parser};
 use crate::cli::Cli;
 use crate::config::Config;
+use anyhow::Result;
+use clap::{CommandFactory, Parser};
 
 pub(crate) fn cmd_check(cli: &Cli) -> Result<std::process::ExitCode> {
     let mut checks: Vec<(bool, String)> = Vec::new();
 
-    checks.push((util::is_root(), "privilèges root (écriture sysfs/procfs)".to_string()));
+    checks.push((
+        util::is_root(),
+        "privilèges root (écriture sysfs/procfs)".to_string(),
+    ));
 
     match devices::fan_control_enabled() {
         Some(true) => checks.push((true, "thinkpad_acpi : fan_control=1".to_string())),
         Some(false) => checks.push((
             false,
-            "thinkpad_acpi : fan_control=0 → écritures refusées (voir docs/installation.md)".to_string(),
+            "thinkpad_acpi : fan_control=0 → écritures refusées (voir docs/installation.md)"
+                .to_string(),
         )),
         None => checks.push((false, "thinkpad_acpi : module non chargé".to_string())),
     }
@@ -53,7 +57,10 @@ pub(crate) fn cmd_check(cli: &Cli) -> Result<std::process::ExitCode> {
                 match spec.open() {
                     Ok(mut backend) => {
                         let caps = backend.caps();
-                        checks.push((true, format!("backend {} ouvrable ({})", spec.id(), spec.path_desc())));
+                        checks.push((
+                            true,
+                            format!("backend {} ouvrable ({})", spec.id(), spec.path_desc()),
+                        ));
                         checks.push((
                             caps.supports_watchdog,
                             if caps.supports_watchdog {
@@ -63,9 +70,8 @@ pub(crate) fn cmd_check(cli: &Cli) -> Result<std::process::ExitCode> {
                             },
                         ));
                         match backend.read_rpm() {
-                            Ok(Some(rpm)) => {
-                                checks.push((true, format!("{} : tachymètre {} tr/min", spec.id(), rpm)))
-                            }
+                            Ok(Some(rpm)) => checks
+                                .push((true, format!("{} : tachymètre {} tr/min", spec.id(), rpm))),
                             Ok(None) => checks.push((
                                 false,
                                 format!("{} : pas de tachymètre lisible", spec.id()),
@@ -76,7 +82,10 @@ pub(crate) fn cmd_check(cli: &Cli) -> Result<std::process::ExitCode> {
                             )),
                         }
                     }
-                    Err(err) => checks.push((false, format!("{} : ouverture impossible ({err:#})", spec.id()))),
+                    Err(err) => checks.push((
+                        false,
+                        format!("{} : ouverture impossible ({err:#})", spec.id()),
+                    )),
                 }
             }
         }

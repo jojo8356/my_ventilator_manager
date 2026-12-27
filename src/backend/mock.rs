@@ -1,8 +1,7 @@
 //! Ventilateur simulé, adossé au modèle thermique de `crate::mock`.
 use super::*;
-use anyhow::Result;
 use crate::mock;
-
+use anyhow::Result;
 
 // ---------------------------------------------------------------------------
 // Backend simulé

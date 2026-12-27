@@ -51,7 +51,10 @@ impl Sent {
 
     /// Message d'erreur normalisé (`{"ok":false,"error":"…"}`).
     pub fn error(&self) -> String {
-        self.json()["error"].as_str().unwrap_or_default().to_string()
+        self.json()["error"]
+            .as_str()
+            .unwrap_or_default()
+            .to_string()
     }
 }
 

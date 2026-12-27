@@ -1,8 +1,8 @@
 //! Helpers de découverte : canaux hwmon, disponibilité de `thinkpad_acpi`.
 use super::*;
+use crate::util;
 use std::fs;
 use std::path::{Path, PathBuf};
-use crate::util;
 
 /// Liste triée des dossiers `/sys/class/hwmon/hwmon*`.
 pub(crate) fn hwmon_dirs() -> Vec<PathBuf> {

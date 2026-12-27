@@ -1,8 +1,8 @@
 //! Configuration d'un ventilateur : entrée TOML et valeurs par défaut.
 use super::*;
+use crate::curve::{Curve, Level};
 use anyhow::{bail, Result};
 use serde::{Deserialize, Deserializer};
-use crate::curve::{Curve, Level};
 
 /// Courbe telle qu'écrite dans le TOML (triplets `[pwm, up, down]`).
 #[derive(Clone, Debug, Deserialize)]
@@ -23,7 +23,9 @@ impl CurveCfg {
                 );
             }
             levels.push(Level::new(
-                row[0].as_u8().with_context(|| format!("courbe « {name} » ligne {}", i + 1))?,
+                row[0]
+                    .as_u8()
+                    .with_context(|| format!("courbe « {name} » ligne {}", i + 1))?,
                 row[1].as_f32(),
                 row[2].as_f32(),
             ));

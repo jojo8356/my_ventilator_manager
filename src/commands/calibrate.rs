@@ -1,11 +1,15 @@
 //! `calibrate` : mesure consigne → régime.
 use super::*;
-use std::time::Duration;
+use crate::cli::Cli;
 use anyhow::{bail, Result};
 use clap::{CommandFactory, Parser};
-use crate::cli::Cli;
+use std::time::Duration;
 
-pub(crate) fn cmd_calibrate(cli: &Cli, dwell: f64, max_temp: f32) -> Result<std::process::ExitCode> {
+pub(crate) fn cmd_calibrate(
+    cli: &Cli,
+    dwell: f64,
+    max_temp: f32,
+) -> Result<std::process::ExitCode> {
     let cfg = load_config(cli)?;
     let specs = devices::detect_devices(cfg.backend.kind, cli.simulate)?;
     let sensors = discover_sensors(cli);

@@ -61,7 +61,8 @@ pub async fn mode(
             Ok((StatusCode::OK, mode_auto(&fans)))
         }
         "manual" | "pwm" | "fixe" => {
-            let pwm = manual_pwm(&fields, &query).map_err(|message| ApiError::unprocessable(message))?;
+            let pwm =
+                manual_pwm(&fields, &query).map_err(|message| ApiError::unprocessable(message))?;
             let ttl_s = pick(&fields, &query, "ttl_s")
                 .and_then(|value| value.parse::<u64>().ok())
                 .unwrap_or(DEFAULT_TTL_S);
@@ -122,10 +123,7 @@ pub async fn dry_run(
     info!("API : dry-run {now}");
     Ok((
         StatusCode::OK,
-        Json::object(vec![
-            ("ok", Json::Bool(true)),
-            ("dry_run", Json::Bool(now)),
-        ]),
+        Json::object(vec![("ok", Json::Bool(true)), ("dry_run", Json::Bool(now))]),
     ))
 }
 
@@ -151,7 +149,10 @@ pub async fn restore(State(state): State<Arc<ApiState>>) -> Result<Json, ApiErro
     for fan in 0..state.fan_count() {
         set_manual(&state.shared, fan, None);
     }
-    info!("API : remise au BIOS demandée sur {} ventilateur(s)", results.len());
+    info!(
+        "API : remise au BIOS demandée sur {} ventilateur(s)",
+        results.len()
+    );
     Ok(Json::object(vec![
         ("ok", Json::Bool(all_ok)),
         ("fans", Json::Array(results)),

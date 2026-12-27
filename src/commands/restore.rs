@@ -1,10 +1,10 @@
 //! `restore` : rendre la main au BIOS/EC sur tous les ventilateurs.
 use super::*;
+use crate::cli::Cli;
+use crate::config::Config;
 use anyhow::Result;
 use clap::{CommandFactory, Parser};
 use log::warn;
-use crate::cli::Cli;
-use crate::config::Config;
 
 pub(crate) fn cmd_restore(cli: &Cli) -> Result<std::process::ExitCode> {
     let cfg = Config::load(cli.config.as_deref())?.0;
@@ -16,7 +16,10 @@ pub(crate) fn cmd_restore(cli: &Cli) -> Result<std::process::ExitCode> {
             .with_context(|| format!("ouverture de {}", spec.id()))?;
         if backend.caps().supports_watchdog {
             if let Err(err) = backend.arm_watchdog(0) {
-                warn!("{} : désarmement du watchdog impossible ({err:#})", spec.id());
+                warn!(
+                    "{} : désarmement du watchdog impossible ({err:#})",
+                    spec.id()
+                );
             }
         }
         backend

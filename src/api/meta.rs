@@ -31,18 +31,46 @@ pub fn help(state: &ApiState) -> Json {
     let routes = vec![
         ("GET", "/", "cette aide"),
         ("GET", "/healthz", "sondage de vie (toujours anonyme)"),
-        ("GET", "/status", "état complet : échantillonneur + tous les ventilateurs"),
+        (
+            "GET",
+            "/status",
+            "état complet : échantillonneur + tous les ventilateurs",
+        ),
         ("GET", "/fans", "liste des ventilateurs"),
-        ("GET", "/fans/{id}", "un ventilateur (indice, nom ou identifiant matériel)"),
+        (
+            "GET",
+            "/fans/{id}",
+            "un ventilateur (indice, nom ou identifiant matériel)",
+        ),
         ("GET", "/sensors", "températures de tous les capteurs"),
-        ("GET", "/config", "configuration effective (générale + ventilateurs)"),
+        (
+            "GET",
+            "/config",
+            "configuration effective (générale + ventilateurs)",
+        ),
         ("GET", "/curves", "courbes disponibles"),
         ("GET", "/curves/{nom}", "points d'une courbe"),
-        ("GET", "/plan", "groupes d'actionneurs et politiques résolues"),
+        (
+            "GET",
+            "/plan",
+            "groupes d'actionneurs et politiques résolues",
+        ),
         ("GET", "/logs?limit=&level=", "dernières lignes de journal"),
-        ("POST", "/mode", "consigne manuelle temporaire (fan, pwm|level, ttl_s) ou retour en auto"),
-        ("POST", "/dry-run", "active/désactive la simulation d'écriture (enabled)"),
-        ("POST", "/restore", "rend immédiatement tous les ventilateurs au BIOS/EC"),
+        (
+            "POST",
+            "/mode",
+            "consigne manuelle temporaire (fan, pwm|level, ttl_s) ou retour en auto",
+        ),
+        (
+            "POST",
+            "/dry-run",
+            "active/désactive la simulation d'écriture (enabled)",
+        ),
+        (
+            "POST",
+            "/restore",
+            "rend immédiatement tous les ventilateurs au BIOS/EC",
+        ),
         ("POST", "/stop", "arrêt propre du démon"),
     ];
     let endpoints: Vec<Json> = routes

@@ -1,7 +1,7 @@
 //! Types de capteurs et lecture d'un capteur unique.
 use super::*;
-use std::path::PathBuf;
 use crate::util;
+use std::path::PathBuf;
 
 /// Nature d'un capteur simulé (voir `--simulate`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

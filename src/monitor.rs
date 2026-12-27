@@ -51,7 +51,11 @@ pub fn run(sensors: &SensorSet, specs: &[DeviceSpec], options: &MonitorOptions) 
             if options.clear && iteration > 0 {
                 let _ = write!(stdout, "\x1b[2J\x1b[H");
             }
-            let _ = write!(stdout, "{}", render_text(start, sensors, &temps, &mut backends));
+            let _ = write!(
+                stdout,
+                "{}",
+                render_text(start, sensors, &temps, &mut backends)
+            );
             let _ = stdout.flush();
         }
 
@@ -80,14 +84,15 @@ fn render_text(
     out.push_str("── ventilateurs ─────────────────────────────────────────────\n");
     for backend in backends.iter_mut() {
         let rpm = backend.read_rpm().unwrap_or(None);
-        let mode = backend.read_mode().unwrap_or(crate::backend::FanMode::Unknown);
+        let mode = backend
+            .read_mode()
+            .unwrap_or(crate::backend::FanMode::Unknown);
         let caps = backend.caps();
         out.push_str(&format!(
             "  {:<22} {:<20} {:>6} tr/min   {:<14} {}\n",
             backend.id(),
             format!("[{}]", backend.chip()),
-            rpm
-                .map(|r| r.to_string())
+            rpm.map(|r| r.to_string())
                 .unwrap_or_else(|| "n/a".to_string()),
             mode.label(),
             if caps.level_count.is_some() {
@@ -130,13 +135,16 @@ fn render_json(
     let mut fans_json = Vec::new();
     for backend in backends.iter_mut() {
         let rpm = backend.read_rpm().unwrap_or(None);
-        let mode = backend.read_mode().unwrap_or(crate::backend::FanMode::Unknown);
+        let mode = backend
+            .read_mode()
+            .unwrap_or(crate::backend::FanMode::Unknown);
         fans_json.push(format!(
             "{{\"id\":{},\"chip\":{},\"mode\":{},\"rpm\":{}}}",
             json_str(backend.id()),
             json_str(backend.chip()),
             json_str(mode.label()),
-            rpm.map(|r| r.to_string()).unwrap_or_else(|| "null".to_string())
+            rpm.map(|r| r.to_string())
+                .unwrap_or_else(|| "null".to_string())
         ));
     }
     format!(

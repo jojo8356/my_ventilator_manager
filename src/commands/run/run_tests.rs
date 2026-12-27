@@ -15,12 +15,18 @@ fn a_bare_port_listens_on_loopback_only() {
 
 #[test]
 fn addresses_are_taken_verbatim() {
-    assert_eq!(parse_listen("0.0.0.0:80").expect("any").to_string(), "0.0.0.0:80");
+    assert_eq!(
+        parse_listen("0.0.0.0:80").expect("any").to_string(),
+        "0.0.0.0:80"
+    );
     assert_eq!(
         parse_listen("127.0.0.1:7654").expect("local").to_string(),
         "127.0.0.1:7654"
     );
-    assert_eq!(parse_listen("[::1]:7654").expect("v6").to_string(), "[::1]:7654");
+    assert_eq!(
+        parse_listen("[::1]:7654").expect("v6").to_string(),
+        "[::1]:7654"
+    );
     assert_eq!(parse_listen("0").expect("port 0").port(), 0);
 }
 
@@ -31,7 +37,15 @@ fn surrounding_whitespace_is_tolerated() {
 
 #[test]
 fn everything_else_is_refused_with_a_message() {
-    for text in ["", "abc", "127.0.0.1", "localhost:7654", "70000", ":7654", "1.2.3.4.5:1"] {
+    for text in [
+        "",
+        "abc",
+        "127.0.0.1",
+        "localhost:7654",
+        "70000",
+        ":7654",
+        "1.2.3.4.5:1",
+    ] {
         let error = parse_listen(text).expect_err(text);
         assert!(
             error.to_string().contains("invalide"),

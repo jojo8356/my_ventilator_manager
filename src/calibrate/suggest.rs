@@ -47,6 +47,12 @@ pub(crate) fn suggest_levels(measured: &[(u8, u8, Option<u32>)]) -> Vec<(u8, i32
 pub(crate) fn sanitize(value: &str) -> String {
     value
         .chars()
-        .map(|c| if c.is_alphanumeric() || c == '-' { c } else { '-' })
+        .map(|c| {
+            if c.is_alphanumeric() || c == '-' {
+                c
+            } else {
+                '-'
+            }
+        })
         .collect()
 }

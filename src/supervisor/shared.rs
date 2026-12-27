@@ -1,8 +1,8 @@
 //! État partagé entre l'échantillonneur, les actionneurs et l'API.
 use super::*;
+use crate::util;
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Instant;
-use crate::util;
 
 /// Échantillon de capteurs partagé entre threads.
 #[derive(Clone, Debug)]

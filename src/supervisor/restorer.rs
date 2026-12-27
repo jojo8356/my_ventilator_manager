@@ -1,7 +1,7 @@
 //! Sortie propre : on rend la main au BIOS/EC, quoi qu'il arrive.
 use super::*;
-use log::{debug, info, warn};
 use crate::devices::DeviceSpec;
+use log::{debug, info, warn};
 
 /// Garde-fou RAII : rend les ventilateurs au BIOS/EC, quoi qu'il arrive (retour
 /// normal, erreur, `SIGINT`, `SIGTERM`).

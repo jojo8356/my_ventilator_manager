@@ -51,9 +51,9 @@ pub use run::run;
 pub use shared::{manual_for, new_shared, set_manual, Manual, Sample, Shared, SharedState};
 pub use telemetry::FanTel;
 
+pub(crate) use actuator::{publish, wait_for_sample};
 pub(crate) use actuator::{spawn_actuator, ActuatorContext};
 pub(crate) use actuator_loop::actuator_main;
-pub(crate) use actuator::{publish, wait_for_sample};
 pub(crate) use devices_map::map_devices;
 pub(crate) use health::{arm_watchdog, quarantaine};
 pub(crate) use restorer::Restorer;

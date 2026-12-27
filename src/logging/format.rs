@@ -93,7 +93,13 @@ pub fn sanitise(message: &str) -> String {
 }
 
 /// Ligne JSON : `{"ts":…,"level":…,"target":…,"msg":…,"uptime_ms":…}`.
-pub fn json_line(level: Level, target: &str, message: &str, at: SystemTime, uptime_ms: u64) -> String {
+pub fn json_line(
+    level: Level,
+    target: &str,
+    message: &str,
+    at: SystemTime,
+    uptime_ms: u64,
+) -> String {
     Json::object(vec![
         ("ts", Json::string(iso8601(at))),
         ("level", Json::string(level_name(level))),
@@ -136,7 +142,11 @@ pub fn hhmmss_ms(at: SystemTime) -> String {
 /// Conversion jours-depuis-1970 → (année, mois, jour), algorithme de Hinnant.
 fn civil_from_days(days: i64) -> (i64, u32, u32) {
     let shifted = days + 719_468;
-    let era = if shifted >= 0 { shifted } else { shifted - 146_096 } / 146_097;
+    let era = if shifted >= 0 {
+        shifted
+    } else {
+        shifted - 146_096
+    } / 146_097;
     let day_of_era = (shifted - era * 146_097) as u64;
     let year_of_era =
         (day_of_era - day_of_era / 1460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;

@@ -41,7 +41,10 @@ pub fn status(state: &ApiState) -> Json {
         ("fans", Json::uint(fan_count as u64)),
         ("groups", Json::uint(state.groups.len() as u64)),
         ("sensors", Json::uint(state.sensors.len() as u64)),
-        ("poll_interval_ms", Json::uint(state.config.general.poll_interval_ms)),
+        (
+            "poll_interval_ms",
+            Json::uint(state.config.general.poll_interval_ms),
+        ),
         ("log_lines", Json::uint(crate::logging::buffered() as u64)),
         ("cpu_load", Json::opt_float(load)),
         (
@@ -55,7 +58,10 @@ pub fn status(state: &ApiState) -> Json {
                 ("stale", Json::Bool(stale)),
             ]),
         ),
-        ("fan", Json::Array((0..fan_count).map(|index| fan(state, index)).collect())),
+        (
+            "fan",
+            Json::Array((0..fan_count).map(|index| fan(state, index)).collect()),
+        ),
     ])
 }
 
@@ -73,19 +79,53 @@ pub fn fan(state: &ApiState, index: usize) -> Json {
         ("mode", Json::string(tel.mode().name())),
         ("pwm", Json::uint(u64::from(pwm))),
         ("level", Json::uint(u64::from(pwm_to_thinkpad_level(pwm)))),
-        ("rpm", Json::uint(u64::from(tel.rpm.load(std::sync::atomic::Ordering::Relaxed)))),
+        (
+            "rpm",
+            Json::uint(u64::from(
+                tel.rpm.load(std::sync::atomic::Ordering::Relaxed),
+            )),
+        ),
         ("temp_c", Json::float(tel.temp_c())),
         ("temp_raw_c", Json::float(tel.raw_c())),
         ("reason", Json::string(tel.reason_label())),
-        ("writes", Json::uint(tel.writes.load(std::sync::atomic::Ordering::Relaxed))),
-        ("errors", Json::uint(tel.errors.load(std::sync::atomic::Ordering::Relaxed))),
-        ("cycles", Json::uint(tel.cycles.load(std::sync::atomic::Ordering::Relaxed))),
-        ("restarts", Json::uint(u64::from(tel.restarts.load(std::sync::atomic::Ordering::Relaxed)))),
-        ("alive", Json::Bool(tel.alive.load(std::sync::atomic::Ordering::Relaxed))),
-        ("degraded", Json::Bool(tel.degraded.load(std::sync::atomic::Ordering::Relaxed))),
+        (
+            "writes",
+            Json::uint(tel.writes.load(std::sync::atomic::Ordering::Relaxed)),
+        ),
+        (
+            "errors",
+            Json::uint(tel.errors.load(std::sync::atomic::Ordering::Relaxed)),
+        ),
+        (
+            "cycles",
+            Json::uint(tel.cycles.load(std::sync::atomic::Ordering::Relaxed)),
+        ),
+        (
+            "restarts",
+            Json::uint(u64::from(
+                tel.restarts.load(std::sync::atomic::Ordering::Relaxed),
+            )),
+        ),
+        (
+            "alive",
+            Json::Bool(tel.alive.load(std::sync::atomic::Ordering::Relaxed)),
+        ),
+        (
+            "degraded",
+            Json::Bool(tel.degraded.load(std::sync::atomic::Ordering::Relaxed)),
+        ),
         ("min_pwm", Json::uint(u64::from(policy.min_pwm))),
         ("max_pwm", Json::uint(u64::from(policy.max_pwm))),
-        ("sensors", Json::Array(policy.sensors.iter().map(|&sensor| Json::uint(sensor as u64)).collect())),
+        (
+            "sensors",
+            Json::Array(
+                policy
+                    .sensors
+                    .iter()
+                    .map(|&sensor| Json::uint(sensor as u64))
+                    .collect(),
+            ),
+        ),
         (
             "manual",
             match manual {

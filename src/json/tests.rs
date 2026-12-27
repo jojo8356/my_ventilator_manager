@@ -73,6 +73,9 @@ fn forms_are_decoded() {
 #[test]
 fn body_kind_is_detected() {
     assert_eq!(from_body(r#"{"a":1}"#, None).unwrap().get_u8("a"), Some(1));
-    assert_eq!(from_body("a=2", Some("text/plain")).unwrap().get_u8("a"), Some(2));
+    assert_eq!(
+        from_body("a=2", Some("text/plain")).unwrap().get_u8("a"),
+        Some(2)
+    );
     assert!(from_body("", None).unwrap().is_empty());
 }

@@ -20,7 +20,10 @@ impl SensorSet {
             let mut found = false;
             for (i, sensor) in self.sensors.iter().enumerate() {
                 let haystack = format!("{} {}", sensor.id, sensor.label).to_lowercase();
-                if expanded.iter().any(|needle| haystack.contains(needle.as_str())) {
+                if expanded
+                    .iter()
+                    .any(|needle| haystack.contains(needle.as_str()))
+                {
                     found = true;
                     if !idxs.contains(&i) {
                         idxs.push(i);

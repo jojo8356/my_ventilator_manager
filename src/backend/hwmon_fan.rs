@@ -1,8 +1,7 @@
 //! hwmon : implémentation du contrat `FanBackend` pour un canal `pwmN`.
 use super::*;
-use anyhow::Result;
 use crate::util;
-
+use anyhow::Result;
 
 impl FanBackend for HwmonFan {
     fn id(&self) -> &str {

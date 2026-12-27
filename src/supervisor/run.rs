@@ -1,13 +1,13 @@
 //! Boucle principale : surveillance, redémarrages et sortie propre.
 use super::*;
+use crate::api::{serve, ApiState};
+use crate::signals;
+use crate::util;
+use anyhow::Result;
+use log::{info, warn};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use anyhow::Result;
-use log::{info, warn};
-use crate::signals;
-use crate::util;
-use crate::api::{serve, ApiState};
 
 /// Lance la régulation jusqu'à l'arrêt demandé (durée, `--once`, signal).
 pub fn run(plan: Plan, options: RunOptions) -> Result<()> {
@@ -35,18 +35,14 @@ pub fn run(plan: Plan, options: RunOptions) -> Result<()> {
     );
     let dry_run = Arc::new(AtomicBool::new(plan.dry_run));
     let restorer = Restorer::new(plan.specs.clone(), plan.config.general.restore_on_exit);
-    let sampler = spawn_sampler(plan.sensors.clone(), shared.clone(), interval, plan.simulate)?;
+    let sampler = spawn_sampler(
+        plan.sensors.clone(),
+        shared.clone(),
+        interval,
+        plan.simulate,
+    )?;
 
-    let mut session = Session::new(
-        plan,
-        options,
-        shared,
-        tel,
-        refresh,
-        stale,
-        start,
-        dry_run,
-    );
+    let mut session = Session::new(plan, options, shared, tel, refresh, stale, start, dry_run);
     // --- API interne HTTP/JSON (facultative) -----------------------------
     // Elle expose la même télémétrie et le même état partagé que les threads :
     // aucun second chemin de décision, donc rien à synchroniser de plus.

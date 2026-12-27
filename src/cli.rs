@@ -81,7 +81,13 @@ pub struct Cli {
     pub json: bool,
 
     /// Format du journal : `text` (lisible) ou `json` (une ligne = un objet)
-    #[arg(long = "log-format", value_name = "FORMAT", value_enum, default_value = "text", global = true)]
+    #[arg(
+        long = "log-format",
+        value_name = "FORMAT",
+        value_enum,
+        default_value = "text",
+        global = true
+    )]
     pub log_format: LogFormat,
 
     /// Écoute une API HTTP/JSON sur ADRESSE, ex. `127.0.0.1:7654` (commande `run`)
@@ -91,7 +97,12 @@ pub struct Cli {
     /// Jeton exigé par l'API ; obligatoire si `--listen` sort du loopback
     ///
     /// Visible dans `ps` : préférez `--api-token-file`.
-    #[arg(long = "api-token", value_name = "JETON", env = "VM_API_TOKEN", global = true)]
+    #[arg(
+        long = "api-token",
+        value_name = "JETON",
+        env = "VM_API_TOKEN",
+        global = true
+    )]
     pub api_token: Option<String>,
 
     /// Fichier contenant le jeton d'API (0600 recommandé, invisible dans `ps`)

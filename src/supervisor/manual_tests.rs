@@ -44,7 +44,11 @@ fn a_command_without_deadline_survives_and_reports_no_remaining_time() {
 #[test]
 fn remaining_time_shrinks_but_never_exceeds_the_ttl() {
     let shared = new_shared(1);
-    set_manual(&shared, 0, Some(command(200, Some(Duration::from_secs(60)))));
+    set_manual(
+        &shared,
+        0,
+        Some(command(200, Some(Duration::from_secs(60)))),
+    );
     let remaining = manual_for(&shared, 0).expect("consigne").remaining_ms();
     assert!(
         matches!(remaining, Some(ms) if ms > 0 && ms <= 60_000),

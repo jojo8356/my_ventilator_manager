@@ -26,7 +26,10 @@ impl Config {
                 bail!("[[fan]] #{} : nom vide", i + 1);
             }
             if seen.contains(&fan.name) {
-                bail!("[[fan]] « {} » : nom dupliqué (les identifiants doivent être uniques)", fan.name);
+                bail!(
+                    "[[fan]] « {} » : nom dupliqué (les identifiants doivent être uniques)",
+                    fan.name
+                );
             }
             seen.push(fan.name.clone());
 
@@ -47,7 +50,10 @@ impl Config {
                 );
             }
             if fan.smoothing_s < 0.0 || fan.anticipation_s < 0.0 {
-                bail!("fan « {} » : smoothing_s et anticipation_s doivent être >= 0", fan.name);
+                bail!(
+                    "fan « {} » : smoothing_s et anticipation_s doivent être >= 0",
+                    fan.name
+                );
             }
             if fan.panic_c > 110.0 {
                 bail!(

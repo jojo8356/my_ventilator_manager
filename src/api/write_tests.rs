@@ -7,7 +7,11 @@ use crate::supervisor::manual_for;
 #[tokio::test]
 async fn manual_mode_sets_then_clears_an_override() {
     let state = state_with(None);
-    let sent = call(&state, post("/mode", r#"{"mode":"manual","pwm":128,"ttl_s":30}"#)).await;
+    let sent = call(
+        &state,
+        post("/mode", r#"{"mode":"manual","pwm":128,"ttl_s":30}"#),
+    )
+    .await;
     assert_eq!(sent.status, 200, "{}", sent.body);
     assert_eq!(sent.json()["mode"], "manual");
     assert_eq!(sent.json()["pwm"], 128);
@@ -36,7 +40,11 @@ async fn levels_are_converted_to_pwm() {
 #[tokio::test]
 async fn ttl_zero_means_until_cancelled() {
     let state = state_with(None);
-    let sent = call(&state, post("/mode", r#"{"mode":"manual","pwm":100,"ttl_s":0}"#)).await;
+    let sent = call(
+        &state,
+        post("/mode", r#"{"mode":"manual","pwm":100,"ttl_s":0}"#),
+    )
+    .await;
     assert_eq!(sent.status, 200, "{}", sent.body);
     let command = manual_for(&state.shared, 0).expect("consigne manuelle");
     assert_eq!(command.remaining_ms(), None);

@@ -1,13 +1,13 @@
 //! `run` : régulation en continu (le service systemd).
 use super::*;
-use std::net::SocketAddr;
-use std::sync::Arc;
-use std::time::Duration;
+use crate::cli::Cli;
+use crate::supervisor::{Plan, RunOptions};
 use anyhow::{bail, Result};
 use clap::{CommandFactory, Parser};
 use log::warn;
-use crate::cli::Cli;
-use crate::supervisor::{Plan, RunOptions};
+use std::net::SocketAddr;
+use std::sync::Arc;
+use std::time::Duration;
 
 pub(crate) fn cmd_run(
     cli: &Cli,

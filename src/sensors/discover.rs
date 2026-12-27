@@ -1,9 +1,9 @@
 //! Découverte des capteurs disponibles sur la machine.
 use super::*;
+use crate::util;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
-use crate::util;
 
 /// Ensemble des capteurs détectés au démarrage.
 #[derive(Clone, Debug, Default)]

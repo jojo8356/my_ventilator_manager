@@ -121,7 +121,9 @@ impl Fields {
     }
 
     pub fn get_i64(&self, key: &str) -> Option<i64> {
-        self.get(key).and_then(|value| value.as_f64()).map(|v| v as i64)
+        self.get(key)
+            .and_then(|value| value.as_f64())
+            .map(|v| v as i64)
     }
 
     pub fn get_u64(&self, key: &str) -> Option<u64> {
@@ -137,7 +139,8 @@ impl Fields {
     }
 
     pub fn get_u8(&self, key: &str) -> Option<u8> {
-        self.get_u64(key).map(|value| value.min(u64::from(u8::MAX)) as u8)
+        self.get_u64(key)
+            .map(|value| value.min(u64::from(u8::MAX)) as u8)
     }
 
     pub fn get_bool(&self, key: &str) -> Option<bool> {

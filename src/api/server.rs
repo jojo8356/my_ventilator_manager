@@ -54,8 +54,8 @@ pub fn serve(state: Arc<ApiState>, addr: SocketAddr) -> Result<ApiHandle> {
         );
     }
 
-    let listener = TcpListener::bind(addr)
-        .with_context(|| format!("écoute de l'API sur {addr}"))?;
+    let listener =
+        TcpListener::bind(addr).with_context(|| format!("écoute de l'API sur {addr}"))?;
     listener
         .set_nonblocking(true)
         .context("passage de l'API en mode non bloquant")?;
@@ -91,12 +91,7 @@ pub fn serve(state: Arc<ApiState>, addr: SocketAddr) -> Result<ApiHandle> {
     Ok(ApiHandle { addr: bound, join })
 }
 
-fn run_runtime(
-    listener: TcpListener,
-    app: axum::Router,
-    shared: Shared,
-    ready: mpsc::Sender<()>,
-) {
+fn run_runtime(listener: TcpListener, app: axum::Router, shared: Shared, ready: mpsc::Sender<()>) {
     let runtime = match tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()

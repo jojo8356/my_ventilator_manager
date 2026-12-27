@@ -40,14 +40,7 @@ async fn status_and_fans_expose_telemetry() {
 async fn every_read_route_answers_json() {
     let state = state_with(None);
     for path in [
-        "/config",
-        "/curves",
-        "/plan",
-        "/sensors",
-        "/logs",
-        "/fans",
-        "/status",
-        "/healthz",
+        "/config", "/curves", "/plan", "/sensors", "/logs", "/fans", "/status", "/healthz",
     ] {
         let sent = call(&state, get(path, LOCAL)).await;
         assert_eq!(sent.status, 200, "{path}: {}", sent.body);

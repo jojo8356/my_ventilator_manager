@@ -1,9 +1,9 @@
 //! Diagnostic matériel (`list`, `check`) et ouverture groupée.
 use super::*;
-use std::path::Path;
-use anyhow::Result;
 use crate::backend::FanBackend;
 use crate::util;
+use anyhow::Result;
+use std::path::Path;
 
 /// Résumé multi-lignes de l'environnement matériel (commande `list` / `check`).
 pub fn describe_environment() -> Vec<String> {
@@ -47,7 +47,10 @@ pub fn describe_environment() -> Vec<String> {
             .map(|c| {
                 let p = dir.join(format!("fan{c}_input"));
                 let rpm = util::read_i64_opt(&p);
-                format!("pwm{c}{}", rpm.map(|r| format!(" ({r} tr/min)")).unwrap_or_default())
+                format!(
+                    "pwm{c}{}",
+                    rpm.map(|r| format!(" ({r} tr/min)")).unwrap_or_default()
+                )
             })
             .collect::<Vec<_>>();
         if fans.is_empty() {

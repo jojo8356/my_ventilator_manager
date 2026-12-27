@@ -1,10 +1,10 @@
 //! `monitor` : affichage temps réel, lecture seule.
 use super::*;
-use std::time::Duration;
-use anyhow::Result;
-use clap::{CommandFactory, Parser};
 use crate::cli::Cli;
 use crate::monitor::MonitorOptions;
+use anyhow::Result;
+use clap::{CommandFactory, Parser};
+use std::time::Duration;
 
 pub(crate) fn cmd_monitor(
     cli: &Cli,

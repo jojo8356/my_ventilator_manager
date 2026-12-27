@@ -33,7 +33,10 @@ fn absurd_polling_intervals_are_refused() {
     let mut config = builtin();
     config.general.poll_interval_ms = 1_000;
     config.general.refresh_ms = 500;
-    assert!(config.validate().is_err(), "refresh plus rapide que le poll");
+    assert!(
+        config.validate().is_err(),
+        "refresh plus rapide que le poll"
+    );
 }
 
 #[test]
@@ -75,7 +78,11 @@ fn an_unknown_curve_reference_is_refused() {
 
 #[test]
 fn broken_toml_is_reported_not_ignored() {
-    for text in ["[[fan]", "[general]\npoll_interval_ms = \"beaucoup\"", "inconnu = 1"] {
+    for text in [
+        "[[fan]",
+        "[general]\npoll_interval_ms = \"beaucoup\"",
+        "inconnu = 1",
+    ] {
         assert!(Config::parse(text).is_err(), "T.O.M.L. accepté : {text}");
     }
 }
@@ -84,7 +91,9 @@ fn broken_toml_is_reported_not_ignored() {
 fn profiles_are_all_applicable() {
     for profile in ["silent", "balanced", "performance"] {
         let mut config = builtin();
-        config.apply_profile(profile).unwrap_or_else(|err| panic!("{profile}: {err}"));
+        config
+            .apply_profile(profile)
+            .unwrap_or_else(|err| panic!("{profile}: {err}"));
         config.validate().expect(profile);
     }
     let mut config = builtin();

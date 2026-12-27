@@ -15,7 +15,12 @@ async fn a_configured_token_is_required_even_from_loopback() {
     assert_eq!(call(&state, get("/status", LOCAL)).await.status, 401);
     assert_eq!(call(&state, get("/", LOCAL)).await.status, 401);
     assert_eq!(call(&state, get("/logs", LOCAL)).await.status, 401);
-    assert_eq!(call(&state, req("POST", "/restore", "", LOCAL, None)).await.status, 401);
+    assert_eq!(
+        call(&state, req("POST", "/restore", "", LOCAL, None))
+            .await
+            .status,
+        401
+    );
 }
 
 #[tokio::test]
@@ -28,7 +33,9 @@ async fn both_headers_are_accepted_and_equivalent() {
         .method("GET")
         .uri("/status")
         .header("authorization", "Bearer s3cret-0123456789")
-        .extension(axum::extract::ConnectInfo(REMOTE.parse::<std::net::SocketAddr>().unwrap()))
+        .extension(axum::extract::ConnectInfo(
+            REMOTE.parse::<std::net::SocketAddr>().unwrap(),
+        ))
         .body(Body::empty())
         .expect("requête");
     assert_eq!(call(&state, bearer).await.status, 200);
@@ -45,7 +52,11 @@ async fn wrong_tokens_are_rejected() {
         "s3cret-0123456789 ", // espace
     ] {
         let sent = call(&state, req("GET", "/status", "", LOCAL, Some(candidate))).await;
-        assert_eq!(sent.status, 401, "jeton « {candidate} » accepté : {}", sent.body);
+        assert_eq!(
+            sent.status, 401,
+            "jeton « {candidate} » accepté : {}",
+            sent.body
+        );
     }
 }
 
@@ -54,11 +65,7 @@ async fn the_token_is_never_accepted_from_the_url() {
     // Les URL finissent dans les journaux d'accès et l'historique du shell : le
     // jeton doit rester dans les en-têtes. Un `?api_token=` ne doit rien ouvrir.
     let state = state_with(Some("s3cret-0123456789"));
-    let sent = call(
-        &state,
-        get("/status?api_token=s3cret-0123456789", REMOTE),
-    )
-    .await;
+    let sent = call(&state, get("/status?api_token=s3cret-0123456789", REMOTE)).await;
     assert_eq!(sent.status, 401);
 }
 
@@ -67,7 +74,12 @@ async fn remote_clients_need_a_token() {
     let open = state_with(None);
     assert_eq!(call(&open, get("/status", REMOTE)).await.status, 401);
     assert_eq!(call(&open, get("/fans/0", REMOTE)).await.status, 401);
-    assert_eq!(call(&open, req("POST", "/mode", "", REMOTE, None)).await.status, 401);
+    assert_eq!(
+        call(&open, req("POST", "/mode", "", REMOTE, None))
+            .await
+            .status,
+        401
+    );
 
     let sealed = state_with(Some("s3cret-0123456789"));
     let with_token = req("GET", "/status", "", REMOTE, Some("s3cret-0123456789"));
@@ -100,7 +112,11 @@ async fn a_request_without_connect_info_is_refused() {
         .body(Body::empty())
         .expect("requête");
     let sent = call(&state, anonymous).await;
-    assert!(!sent.status.is_success(), "statut inattendu : {}", sent.status);
+    assert!(
+        !sent.status.is_success(),
+        "statut inattendu : {}",
+        sent.status
+    );
 }
 
 #[tokio::test]
@@ -115,8 +131,8 @@ async fn unauthorised_answers_are_json_and_not_cacheable() {
 
 #[test]
 fn json_responses_forbid_sniffing_and_caching() {
-    let response = crate::json::Json::object(vec![("ok", crate::json::Json::Bool(true))])
-        .into_response();
+    let response =
+        crate::json::Json::object(vec![("ok", crate::json::Json::Bool(true))]).into_response();
     assert_eq!(
         response
             .headers()

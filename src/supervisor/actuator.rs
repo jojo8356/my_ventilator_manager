@@ -1,14 +1,14 @@
 //! Actionneur : contexte, lancement, attente d'un échantillon, publication.
 use super::*;
+use crate::controller::{Policy, Target};
+use crate::devices::DeviceSpec;
+use crate::util;
+use anyhow::Result;
+use log::error;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::thread::JoinHandle;
 use std::time::Duration;
-use anyhow::Result;
-use log::error;
-use crate::controller::{Policy, Target};
-use crate::devices::DeviceSpec;
-use crate::util;
 
 /// Contexte d'un actionneur. Champs `pub(crate)` : il est construit par
 /// `supervisor::session` et lu par `supervisor::actuator_loop`, deux modules

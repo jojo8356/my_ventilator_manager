@@ -1,9 +1,8 @@
 //! hwmon : ouverture d'un canal `pwmN` et helpers d'écriture.
 use super::*;
-use std::path::{Path, PathBuf};
-use anyhow::{bail, Result};
 use crate::util;
-
+use anyhow::{bail, Result};
+use std::path::{Path, PathBuf};
 
 // ---------------------------------------------------------------------------
 // hwmon générique

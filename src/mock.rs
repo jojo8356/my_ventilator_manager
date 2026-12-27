@@ -162,7 +162,10 @@ mod tests {
         for step in 0..200 {
             advance(0.5, 20.0 + step as f32 * 0.5);
         }
-        assert!(temp_c(MockKind::Cpu) > cold, "le ventilateur lent doit chauffer");
+        assert!(
+            temp_c(MockKind::Cpu) > cold,
+            "le ventilateur lent doit chauffer"
+        );
     }
 
     #[test]

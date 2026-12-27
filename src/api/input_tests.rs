@@ -50,7 +50,11 @@ async fn a_very_long_selector_is_refused_without_panic() {
     let sent = call(&state, get(&format!("/fans/{selector}"), LOCAL)).await;
     assert_eq!(sent.status, 404);
     // La réponse d'erreur ne doit pas recopier l'entrée (amplification).
-    assert!(sent.body.len() < 4_096, "réponse de {} octets", sent.body.len());
+    assert!(
+        sent.body.len() < 4_096,
+        "réponse de {} octets",
+        sent.body.len()
+    );
 }
 
 #[tokio::test]
@@ -71,7 +75,10 @@ async fn log_query_parameters_are_clamped() {
         assert_eq!(sent.status, 200, "{query} : {}", sent.body);
         let json = sent.json();
         let count = json["count"].as_u64().expect("compteur");
-        assert!(count <= super::limits::MAX_LOG_LINES as u64, "{query} → {count}");
+        assert!(
+            count <= super::limits::MAX_LOG_LINES as u64,
+            "{query} → {count}"
+        );
     }
 }
 
@@ -133,7 +140,11 @@ async fn non_json_scalars_are_client_errors() {
 #[tokio::test]
 async fn unknown_fields_are_ignored_but_required_ones_are_not() {
     let state = state_with(None);
-    let sent = call(&state, post("/mode", r#"{"mode":"manual","pwm":90,"inconnu":true}"#)).await;
+    let sent = call(
+        &state,
+        post("/mode", r#"{"mode":"manual","pwm":90,"inconnu":true}"#),
+    )
+    .await;
     assert_eq!(sent.status, 200, "{}", sent.body);
     let missing = call(&state, post("/dry-run", r#"{"inutile":1}"#)).await;
     assert_eq!(missing.status, 422);

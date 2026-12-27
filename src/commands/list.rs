@@ -1,8 +1,8 @@
 //! `list` : inventaire matériel et capteurs, sans rien piloter.
 use super::*;
+use crate::cli::Cli;
 use anyhow::Result;
 use clap::{CommandFactory, Parser};
-use crate::cli::Cli;
 
 pub(crate) fn cmd_list(cli: &Cli) -> Result<std::process::ExitCode> {
     let cfg = load_config(cli)?;
@@ -31,7 +31,9 @@ pub(crate) fn cmd_list(cli: &Cli) -> Result<std::process::ExitCode> {
                 match spec.open() {
                     Ok(mut backend) => {
                         let rpm = backend.read_rpm().unwrap_or(None);
-                        let mode = backend.read_mode().unwrap_or(crate::backend::FanMode::Unknown);
+                        let mode = backend
+                            .read_mode()
+                            .unwrap_or(crate::backend::FanMode::Unknown);
                         println!(
                             "  {:<22} {:<34} {:>6} tr/min  {}",
                             spec.id(),

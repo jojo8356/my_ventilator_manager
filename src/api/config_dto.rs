@@ -10,12 +10,7 @@ use super::state::ApiState;
 
 /// Configuration effective (celle qui tourne, pas celle du fichier).
 pub fn config(state: &ApiState) -> Json {
-    let fans: Vec<Json> = state
-        .config
-        .fans
-        .iter()
-        .map(fan_cfg)
-        .collect();
+    let fans: Vec<Json> = state.config.fans.iter().map(fan_cfg).collect();
     Json::object(vec![
         ("general", general(&state.config.general)),
         (
@@ -59,7 +54,13 @@ pub fn plan(state: &ApiState) -> Json {
                 ("key", Json::string(group.key.clone())),
                 (
                     "fans",
-                    Json::Array(group.fans.iter().map(|&fan| Json::uint(fan as u64)).collect()),
+                    Json::Array(
+                        group
+                            .fans
+                            .iter()
+                            .map(|&fan| Json::uint(fan as u64))
+                            .collect(),
+                    ),
                 ),
             ])
         })
@@ -75,7 +76,13 @@ pub fn plan(state: &ApiState) -> Json {
                 ("curve", Json::string(policy.curve.name.clone())),
                 (
                     "sensors",
-                    Json::Array(policy.sensors.iter().map(|&sensor| Json::uint(sensor as u64)).collect()),
+                    Json::Array(
+                        policy
+                            .sensors
+                            .iter()
+                            .map(|&sensor| Json::uint(sensor as u64))
+                            .collect(),
+                    ),
                 ),
                 ("smoothing_s", Json::float(policy.smoothing_s)),
                 ("anticipation_s", Json::float(policy.anticipation_s)),
@@ -89,8 +96,14 @@ pub fn plan(state: &ApiState) -> Json {
                 (
                     "limits",
                     Json::object(vec![
-                        ("max_step_up", Json::uint(u64::from(policy.limits.max_step_up))),
-                        ("max_step_down", Json::uint(u64::from(policy.limits.max_step_down))),
+                        (
+                            "max_step_up",
+                            Json::uint(u64::from(policy.limits.max_step_up)),
+                        ),
+                        (
+                            "max_step_down",
+                            Json::uint(u64::from(policy.limits.max_step_down)),
+                        ),
                         ("min_dwell_ms", Json::uint(policy.limits.min_dwell_ms)),
                     ]),
                 ),
@@ -112,12 +125,18 @@ fn general(general: &General) -> Json {
         ("poll_interval_ms", Json::uint(general.poll_interval_ms)),
         ("refresh_ms", Json::uint(general.refresh_ms)),
         ("sensor_stale_ms", Json::uint(general.sensor_stale_ms)),
-        ("arm_watchdog_s", Json::uint(u64::from(general.arm_watchdog_s))),
+        (
+            "arm_watchdog_s",
+            Json::uint(u64::from(general.arm_watchdog_s)),
+        ),
         ("restore_on_exit", Json::Bool(general.restore_on_exit)),
         ("max_restarts", Json::uint(u64::from(general.max_restarts))),
         ("restart_backoff_ms", Json::uint(general.restart_backoff_ms)),
         ("stats_interval_s", Json::uint(general.stats_interval_s)),
-        ("cpu_load_anticipation", Json::Bool(general.cpu_load_anticipation)),
+        (
+            "cpu_load_anticipation",
+            Json::Bool(general.cpu_load_anticipation),
+        ),
     ])
 }
 
@@ -128,7 +147,12 @@ fn fan_cfg(fan: &FanCfg) -> Json {
         ("curve", Json::string(fan.curve.clone())),
         (
             "sensors",
-            Json::Array(fan.sensors.iter().map(|sensor| Json::string(sensor.clone())).collect()),
+            Json::Array(
+                fan.sensors
+                    .iter()
+                    .map(|sensor| Json::string(sensor.clone()))
+                    .collect(),
+            ),
         ),
         ("smoothing_s", Json::float(fan.smoothing_s)),
         ("anticipation_s", Json::float(fan.anticipation_s)),

@@ -63,9 +63,9 @@ mod auth_tests;
 #[cfg(test)]
 mod input_tests;
 #[cfg(test)]
-mod support;
-#[cfg(test)]
 mod security_tests;
+#[cfg(test)]
+mod support;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

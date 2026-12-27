@@ -19,8 +19,8 @@ mod detect_fans;
 mod diag;
 mod spec;
 
-pub(crate) use detect::{hwmon_dirs, pwm_channels};
 pub use detect::{fan_control_enabled, hwmon_devices, tpacpi_available, tpacpi_experimental};
+pub(crate) use detect::{hwmon_dirs, pwm_channels};
 pub use detect_fans::detect_devices;
 pub use diag::{describe_environment, open_all};
 pub use spec::DeviceSpec;

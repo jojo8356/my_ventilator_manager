@@ -1,9 +1,9 @@
 //! `thinkpad_acpi` via `/proc/acpi/ibm/fan` (crans 0..7 + watchdog).
 use super::*;
-use std::path::PathBuf;
-use anyhow::Result;
 use crate::curve;
 use crate::util;
+use anyhow::Result;
+use std::path::PathBuf;
 
 #[derive(Clone, Debug, Default)]
 pub struct TpacpiState {
@@ -43,8 +43,9 @@ impl TpacpiFan {
     }
 
     fn write_cmd(&mut self, cmd: &str) -> Result<()> {
-        util::write_value(&self.path, cmd)
-            .with_context(|| format!("commande « {cmd} » refusée par thinkpad_acpi (fan_control=1 ?)"))
+        util::write_value(&self.path, cmd).with_context(|| {
+            format!("commande « {cmd} » refusée par thinkpad_acpi (fan_control=1 ?)")
+        })
     }
 }
 

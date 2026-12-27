@@ -85,16 +85,19 @@ fn get(addr: SocketAddr, path: &str, token: Option<&str>) -> String {
 
 #[test]
 fn serve_reports_the_bound_address() {
-    let handle = serve(state_with(None), "127.0.0.1:0".parse().expect("adresse"))
-        .expect("démarrage");
+    let handle =
+        serve(state_with(None), "127.0.0.1:0".parse().expect("adresse")).expect("démarrage");
     assert_eq!(handle.addr.ip().to_string(), "127.0.0.1");
     assert_ne!(handle.addr.port(), 0, "port réel attendu");
 }
 
 #[test]
 fn healthz_answers_without_a_token() {
-    let handle = serve(state_with(Some(TOKEN)), "127.0.0.1:0".parse().expect("adresse"))
-        .expect("démarrage");
+    let handle = serve(
+        state_with(Some(TOKEN)),
+        "127.0.0.1:0".parse().expect("adresse"),
+    )
+    .expect("démarrage");
     let response = get(handle.addr, "/healthz", None);
     assert!(response.starts_with("HTTP/1.1 200"), "{response}");
     assert!(response.contains("\"ok\":true"), "{response}");
@@ -103,8 +106,11 @@ fn healthz_answers_without_a_token() {
 
 #[test]
 fn status_needs_the_token_and_then_answers_json() {
-    let handle = serve(state_with(Some(TOKEN)), "127.0.0.1:0".parse().expect("adresse"))
-        .expect("démarrage");
+    let handle = serve(
+        state_with(Some(TOKEN)),
+        "127.0.0.1:0".parse().expect("adresse"),
+    )
+    .expect("démarrage");
 
     let refused = get(handle.addr, "/status", None);
     assert!(refused.starts_with("HTTP/1.1 401"), "{refused}");
@@ -128,8 +134,8 @@ fn listening_beyond_loopback_without_a_token_is_refused() {
 
 #[test]
 fn a_malformed_request_does_not_kill_the_server() {
-    let handle = serve(state_with(None), "127.0.0.1:0".parse().expect("adresse"))
-        .expect("démarrage");
+    let handle =
+        serve(state_with(None), "127.0.0.1:0".parse().expect("adresse")).expect("démarrage");
     let garbage = http(handle.addr, "N'IMPORTE QUOI\r\n\r\n");
     // hyper répond 400 ou ferme ; dans les deux cas le serveur survit.
     assert!(
@@ -142,8 +148,8 @@ fn a_malformed_request_does_not_kill_the_server() {
 
 #[test]
 fn an_oversized_body_is_refused() {
-    let handle = serve(state_with(None), "127.0.0.1:0".parse().expect("adresse"))
-        .expect("démarrage");
+    let handle =
+        serve(state_with(None), "127.0.0.1:0".parse().expect("adresse")).expect("démarrage");
     let body = "x".repeat(64 * 1024);
     let response = http(
         handle.addr,
@@ -161,8 +167,8 @@ fn an_oversized_body_is_refused() {
 
 #[test]
 fn a_stalled_connection_does_not_block_the_others() {
-    let handle = serve(state_with(None), "127.0.0.1:0".parse().expect("adresse"))
-        .expect("démarrage");
+    let handle =
+        serve(state_with(None), "127.0.0.1:0".parse().expect("adresse")).expect("démarrage");
 
     // Connexion qui n'envoie jamais la fin de ses en-têtes (« slowloris »).
     let mut stalled = TcpStream::connect(handle.addr).expect("connexion lente");

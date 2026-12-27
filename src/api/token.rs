@@ -107,7 +107,9 @@ mod tests {
         let wide = temp_file("wide", "s3cret-0123456789\n", 0o644);
         let narrow = temp_file("narrow", "s3cret-0123456789\n", 0o600);
         assert!(permissions_are_loose(&fs::metadata(&wide).expect("meta")));
-        assert!(!permissions_are_loose(&fs::metadata(&narrow).expect("meta")));
+        assert!(!permissions_are_loose(
+            &fs::metadata(&narrow).expect("meta")
+        ));
         let _ = fs::remove_file(wide);
         let _ = fs::remove_file(narrow);
     }
