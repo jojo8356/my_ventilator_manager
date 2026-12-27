@@ -38,22 +38,32 @@
 
 ## 2. Modules
 
-| Fichier | Lignes (env.) | Responsabilité | E/S ? |
+Un **dossier par module**, des fichiers de moins de 200 lignes (le plus gros du
+dépôt : `monitor.rs`, 178 lignes), regroupés par proximité fonctionnelle. Chaque
+dossier ré-exporte son API depuis son `mod.rs` (`pub use`), donc les chemins
+`crate::curve::advance`, `crate::backend::FanBackend`, etc. sont inchangés.
+
+| Module | Fichiers (lignes) | Responsabilité | E/S ? |
 |---|---|---|---|
-| `src/main.rs` | 480 | sous-commandes, journalisation, codes de sortie | oui |
-| `src/cli.rs` | 150 | définition clap (globales + sous-commandes) | non |
-| `src/config.rs` | 470 | TOML, validation, courbes, profils, `gen-config` | lecture fichier |
-| `src/curve.rs` | 380 | courbes, hystérésis, pentes, conversion cran ↔ PWM | non |
-| `src/controller.rs` | 470 | fusion, lissage, anticipation, garde-fous → consigne | non |
-| `src/sensors.rs` | 350 | découverte `hwmon`/`thermal`, motifs, charge CPU | oui |
-| `src/backend.rs` | 430 | `FanBackend` : tpacpi, hwmon, mock | oui |
-| `src/devices.rs` | 340 | détection, `DeviceSpec` réouvrable, diagnostic | oui |
-| `src/supervisor.rs` | 1050 | threads, supervision, `Restorer`, télémétrie | oui |
-| `src/monitor.rs` | 200 | affichage temps réel (lecture seule) | oui |
-| `src/calibrate.rs` | 260 | balayage consigne → régime, courbe proposée | oui |
-| `src/mock.rs` | 180 | modèle thermique simulé | non |
-| `src/signals.rs` | 60 | SIGINT/SIGTERM → `AtomicBool` | oui |
-| `src/util.rs` | 200 | sysfs/procfs, verrous, conversions | oui |
+| `src/main.rs` (119) | — | point d'entrée, journalisation, code de sortie | démarrage |
+| `src/commands/` | `mod` 34, `calibrate` 40, `check` 118, `common` 34, `dispatch` 54, `gen_config` 38, `list` 71, `monitor` 41, `restore` 43, `run` 85 | une sous-commande par fichier | oui |
+| `src/cli.rs` (152) | — | définition clap (globales + sous-commandes) | non |
+| `src/config/` | `mod` 37, `curves` 68, `fan` 90, `load` 54, `model` 39, `tests` 114, `types` 101, `validate` 84 | TOML, validation, courbes, profils | lecture fichier |
+| `src/curve/` | `mod` 31, `advance` 101, `builtin` 49, `level` 34, `shape` 92, `tests` 106 | courbes, hystérésis, pentes, cran ↔ PWM | non |
+| `src/controller/` | `mod` 32, `evaluate` 120, `fusion` 32, `policy` 77, `reason` 75, `runtime` 46, `tests` 161, `tracker` 64 | fusion, lissage, anticipation, garde-fous | non |
+| `src/sensors/` | `mod` 28, `basic` 22, `cpu` 57, `discover` 142, `load` 17, `select` 69, `sensor` 49, `tests` 50 | découverte `hwmon`/`thermal`, motifs, charge CPU | oui |
+| `src/devices/` | `mod` 34, `detect` 73, `detect_fans` 88, `diag` 81, `spec` 65, `tests` 30 | détection, `DeviceSpec` réouvrable, diagnostic | oui |
+| `src/backend/` | `mod` 35, `fan_trait` 45, `hwmon` 88, `hwmon_fan` 108, `mock` 82, `mode` 66, `tests` 37, `tpacpi` 124 | `FanBackend` : tpacpi, hwmon, mock | oui |
+| `src/supervisor/` | `mod` 63, `actuator` 83, `actuator_loop` 162, `devices_map` 67, `health` 63, `options` 44, `plan` 125, `restorer` 68, `run` 123, `sampler` 106, `session` 147, `shared` 59, `startup` 49, `telemetry` 103, `tests` 103 | threads, supervision, `Restorer`, télémétrie | oui |
+| `src/monitor.rs` (178) | — | affichage temps réel (lecture seule) | oui |
+| `src/calibrate/` | `mod` 24, `run` 151, `suggest` 62, `tests` 31 | balayage consigne → régime, courbe proposée | oui |
+| `src/mock.rs` (177) | — | modèle thermique simulé | non |
+| `src/signals.rs` (43) | — | SIGINT/SIGTERM → `AtomicBool` | oui |
+| `src/util.rs` (156) | — | sysfs/procfs, verrous, conversions | oui |
+
+Total `src/` : 6013 lignes, 79 fichiers, **aucun au-dessus de 199 lignes**.
+Les 5 modules restés d'un seul tenant (`cli`, `monitor`, `mock`, `signals`,
+`util`) font déjà moins de 180 lignes : les découper n'apporterait rien.
 
 Règle de dépendance : `curve` et `controller` **n'importent ni `backend` ni
 `util`**. La logique de décision est donc testable sans matériel, et le
