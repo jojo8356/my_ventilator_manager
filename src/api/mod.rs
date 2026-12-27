@@ -37,6 +37,7 @@
 
 mod auth;
 mod config_dto;
+mod curves_dto;
 mod dto;
 mod limits;
 mod meta;
