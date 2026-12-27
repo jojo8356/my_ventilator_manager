@@ -23,8 +23,8 @@ mod runtime;
 mod tracker;
 
 pub use evaluate::evaluate;
-pub use oscillation::{Oscillation, OscillationWatch};
 pub use fusion::{fuse, TEMP_MAX_VALID, TEMP_MIN_VALID};
+pub use oscillation::{Oscillation, OscillationWatch};
 pub use policy::Policy;
 pub use reason::{reason_from_code, Reason};
 pub use runtime::{Runtime, Target};
