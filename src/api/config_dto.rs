@@ -5,8 +5,8 @@ use crate::json::Json;
 
 // Les routes appellent `config_dto::curves` & co : ce ré-export garde les
 // chemins d'appel intacts malgré le déplacement dans `curves_dto`.
-pub use super::curves_dto::{curve, curve_names, curves, unknown_curve};
 use super::curves_dto::curves_object;
+pub use super::curves_dto::{curve, curve_names, curves, unknown_curve};
 use super::state::ApiState;
 
 /// Configuration effective (celle qui tourne, pas celle du fichier).

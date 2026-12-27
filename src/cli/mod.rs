@@ -13,10 +13,10 @@ mod help;
 
 pub use command::Command;
 
-use std::path::PathBuf;
-use clap::Parser;
 use crate::logging::LogFormat;
+use clap::Parser;
 use help::AFTER_HELP;
+use std::path::PathBuf;
 
 /// Ligne de commande complète.
 #[derive(Parser, Debug)]

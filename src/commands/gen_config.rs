@@ -1,6 +1,6 @@
 //! `gen-config` : écrit une configuration commentée prête à l'emploi.
 use super::*;
-use anyhow::{Context, Result, bail};
+use anyhow::{bail, Context, Result};
 use std::path::PathBuf;
 
 pub(crate) fn cmd_gen_config(path: Option<PathBuf>, force: bool) -> Result<std::process::ExitCode> {

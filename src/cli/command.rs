@@ -1,8 +1,8 @@
 //! Sous-commandes de la ligne de commande.
 
-use std::path::PathBuf;
 use clap::Subcommand;
 use clap_complete::Shell;
+use std::path::PathBuf;
 
 /// Sous-commandes.
 #[derive(Subcommand, Debug)]

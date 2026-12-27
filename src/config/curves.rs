@@ -1,7 +1,7 @@
 //! Courbes effectives, profils de refroidissement et garde-fou thermique.
 use super::*;
 use crate::curve::{builtin, Curve, Level};
-use anyhow::{Context, Result, bail};
+use anyhow::{bail, Context, Result};
 use std::collections::BTreeMap;
 
 impl Config {

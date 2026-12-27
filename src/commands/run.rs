@@ -2,7 +2,7 @@
 use super::*;
 use crate::cli::Cli;
 use crate::supervisor::{Plan, RunOptions};
-use anyhow::{Result, bail};
+use anyhow::{bail, Result};
 use log::warn;
 use std::net::SocketAddr;
 use std::sync::Arc;

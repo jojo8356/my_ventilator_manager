@@ -4,7 +4,7 @@ use crate::config::Config;
 use crate::controller::Policy;
 use crate::devices::DeviceSpec;
 use crate::sensors::SensorSet;
-use anyhow::{Context, Result, bail};
+use anyhow::{bail, Context, Result};
 use log::warn;
 use std::sync::Arc;
 

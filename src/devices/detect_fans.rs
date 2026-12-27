@@ -1,7 +1,7 @@
 //! Stratégies de détection : simulateur, `tpacpi`, `hwmon`, `auto`.
 use super::*;
 use crate::config::BackendKind;
-use anyhow::{Result, bail};
+use anyhow::{bail, Result};
 use std::path::PathBuf;
 
 pub fn detect_devices(pref: BackendKind, simulate: bool) -> Result<Vec<DeviceSpec>> {
