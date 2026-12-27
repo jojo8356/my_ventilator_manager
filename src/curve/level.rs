@@ -1,5 +1,4 @@
 //! Niveaux d'une courbe et conversions cran ThinkPad ↔ PWM.
-use super::*;
 
 /// Un cran ThinkPad ≈ 255/7 = 36,4 unités PWM.
 pub const PWM_PER_LEVEL: u8 = 36;

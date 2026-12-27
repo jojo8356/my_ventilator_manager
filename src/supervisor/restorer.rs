@@ -1,5 +1,4 @@
 //! Sortie propre : on rend la main au BIOS/EC, quoi qu'il arrive.
-use super::*;
 use crate::devices::DeviceSpec;
 use log::{debug, info, warn};
 
