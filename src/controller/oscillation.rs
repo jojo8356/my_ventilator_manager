@@ -78,6 +78,9 @@ impl OscillationWatch {
         self.warned_at_ms = Some(now_ms);
         self.reversals = 0;
         self.window_start_ms = now_ms;
-        Some(Oscillation { reversals: MIN_REVERSALS, window_s: WINDOW_MS / 1_000 })
+        Some(Oscillation {
+            reversals: MIN_REVERSALS,
+            window_s: WINDOW_MS / 1_000,
+        })
     }
 }

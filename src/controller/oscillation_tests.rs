@@ -49,14 +49,17 @@ fn flapping_after_five_reversals() {
 #[test]
 fn cooldown_holds_then_expires() {
     let mut watch = OscillationWatch::new();
-    assert_eq!(flap(&mut watch, 0, 6).len(), 1, "premier constat à 60 s");
+    assert_eq!(flap(&mut watch, 0, 6).len(), 1);
     // Le yo-yo continue : silence jusqu'à dix minutes après le premier constat.
+    let mut alerts = 0;
     for step in 7..=65u64 {
         let pwm = if step % 2 == 0 { 0 } else { 36 };
-        assert_eq!(watch.observe(pwm, step * 10_000), None, "à {} s", step * 10);
+        alerts += usize::from(watch.observe(pwm, step * 10_000).is_some());
     }
+    assert_eq!(alerts, 0);
+    // Puis le délai de garde expire, et le constat revient.
     let seen = flap(&mut watch, 66, 66);
-    assert_eq!(seen.len(), 1, "le délai de garde expire à 660 s");
+    assert_eq!(seen.len(), 1);
     assert_eq!(seen[0].0, 660_000);
 }
 
