@@ -8,7 +8,8 @@ use super::*;
 fn flap(watch: &mut OscillationWatch, from: u64, to: u64) -> Vec<(u64, Oscillation)> {
     let mut seen = Vec::new();
     for step in from..=to {
-        let (pwm, temp) = if step % 2 == 0 { (0, 48.0) } else { (36, 58.0) };
+        let pwm = if step % 2 == 0 { 0 } else { 36 };
+        let temp = if pwm == 0 { 48.0 } else { 58.0 };
         if let Some(osc) = watch.observe(pwm, temp, step * 10_000) {
             seen.push((step * 10_000, osc));
         }
