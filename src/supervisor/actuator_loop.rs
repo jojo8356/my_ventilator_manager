@@ -90,10 +90,17 @@ pub(crate) fn actuator_main(context: &ActuatorContext) -> Result<()> {
                 .observe(target.pwm, target.temp_effective, now_ms);
             if let Some(osc) = osc {
                 warn!(
-                    "« {} » : {} changements de sens en {} s entre {:.0} et {:.0} °C — la \
-                     bande de la courbe est plus étroite que l'inertie thermique ; voir \
-                     `min_pwm`, `min_dwell_ms` et `anticipation_s`",
-                    policy.fan_name, osc.reversals, osc.window_s, osc.temp_min, osc.temp_max
+                    "« {} » : {} changements de sens en {} s entre PWM {} et {}, de {:.0} à \
+                     {:.0} °C — la bande de la courbe est plus étroite que l'inertie \
+                     thermique : élargir `down` des crans concernés (bande >= 7 °C) ou \
+                     augmenter `min_dwell_ms`",
+                    policy.fan_name,
+                    osc.reversals,
+                    osc.window_s,
+                    osc.pwm_a,
+                    osc.pwm_b,
+                    osc.temp_min,
+                    osc.temp_max
                 );
             }
 

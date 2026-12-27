@@ -202,38 +202,65 @@ décide de cette commande** : aucun réglage de seuil ne peut stabiliser cela ta
 que la bande reste plus étroite que la réponse.
 
 Rejouer `tracker` et `advance` sur un modèle thermique calé sur ce même relevé
-donne, sur 600 s simulées :
+reproduit le journal (16 bascules simulées contre 15 observées) et permet de
+comparer les réglages. Le résultat est net, et il contredit l'intuition :
 
-| réglage | bascules | T moyenne | temps à 0 tr/min |
+| bande de la courbe | charge constante | charge qui dérive | T moyenne |
 |---|---:|---:|---:|
-| plancher 0, anticipation 3 s (actuel) | 16 | 60,3 °C | 54 s |
-| anticipation 0 | 11 | 60,8 °C | 60 s |
-| résidence 25 s | 11 | 59,8 °C | 52 s |
-| **`min_pwm = 36`** | **6** | **58,2 °C** | 0 s |
-| `min_pwm = 36` + anticipation 0 | **3** | 58,5 °C | 0 s |
+| **3 °C** (toutes les courbes livrées) | **25 bascules** | 12,1 | 58,1 °C |
+| 5 °C | 7,4 | 4,8 | 56,7 °C |
+| **7 °C** | **0** | 2,2 | **55,8 °C** |
+| 9 °C | 0 | 2,0 | 56,8 °C |
 
-Deux enseignements contre-intuitifs. D'abord, **ne jamais arrêter le ventilateur
-refroidit** : chaque arrêt laisse le châssis emmagasiner de la chaleur, et la
-moyenne monte de 2 °C. Ensuite, l'anticipation (3 s de pente) travaille sur un
-capteur bruité à ±1,5 °C et fabrique des bascules qui n'existent pas : elle est
-utile sur un pic franc, néfaste sur du bruit.
+**C'est la largeur de bande qui décide, pas la temporisation.** Avec une bande de
+3 °C, passer `min_dwell_ms` de 6 à 25 s ne change presque rien (25,1 → 24,8
+bascules) : le cycle de yo-yo dure déjà plus que la temporisation. Avec 7 °C, le
+régime s'arrête complètement à charge constante — et la température moyenne
+**baisse** de 2,3 °C, parce qu'un ventilateur qui oscille refroidit moins bien
+qu'un ventilateur qui reste à un cran.
 
-Concrètement, sur une machine qui ne tient pas le repos à l'arrêt :
+Deux autres enseignements. **Ne jamais arrêter le ventilateur refroidit** : chaque
+arrêt laisse le châssis emmagasiner de la chaleur. Et l'anticipation (3 s de
+pente) travaille sur un capteur bruité à ±1,5 °C, où elle fabrique des bascules
+qui n'existent pas (25 → 20 bascules à bande égale) : utile sur un pic franc,
+néfaste sur du bruit.
+
+### Réglages recommandés
+
+Une seule règle : **la bande doit dépasser d'au moins 2 °C l'écart entre deux
+crans** (6 °C sur un ThinkPad, soit 36 PWM), sinon chaque frontière oscille.
+Concrètement, `down` se place à `up − 8` :
+
+```toml
+[curves.silent]
+levels = [
+    [0, 0, 48],
+    [36, 54, 46],
+    [73, 60, 52],
+    [110, 66, 58],
+    [146, 72, 64],
+    [182, 78, 70],
+    [219, 84, 76],
+    [255, 90, 82],
+]
+```
+
+Et, sur une machine qui ne tient pas le repos à l'arrêt (repos au-dessus de
+45 °C), un plancher pour ne pas repasser par 0 tr/min :
 
 ```toml
 [[fans]]
-min_pwm = 36        # le cran 1 en permanence : silence stable plutôt que 0 ↔ 2 400 tr/min
+min_pwm = 36        # le cran 1 en permanence : ronronnement stable plutôt que 0 ↔ 2 500 tr/min
 anticipation_s = 0  # ou 1.0 si les pics de charge sont francs
-min_dwell_ms = 25000
 ```
 
-Le programme détecte désormais ce régime tout seul et le dit, au plus une fois
-toutes les dix minutes :
+Le programme détecte ce régime tout seul et le dit, au plus une fois toutes les
+dix minutes :
 
 ```
-WARN supervisor::actuator_loop: « cpu » : 5 changements de sens en 120 s entre 48 et
-58 °C — la bande de la courbe est plus étroite que l'inertie thermique ; voir
-`min_pwm`, `min_dwell_ms` et `anticipation_s`
+WARN supervisor::actuator_loop: « cpu » : 5 changements de sens en 120 s entre PWM 36
+et 73, de 53 à 63 °C — la bande de la courbe est plus étroite que l'inertie
+thermique : élargir `down` des crans concernés (bande >= 7 °C) ou augmenter `min_dwell_ms`
 ```
 
 ## 7. Protocole de validation (20 minutes, un changement à la fois)

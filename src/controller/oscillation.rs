@@ -25,6 +25,10 @@ pub struct Oscillation {
     pub temp_min: f32,
     /// Température la plus haute vue dans la fenêtre.
     pub temp_max: f32,
+    /// Plus petite des deux consignes entre lesquelles la courbe hésite.
+    pub pwm_a: u8,
+    /// Plus grande des deux consignes entre lesquelles la courbe hésite.
+    pub pwm_b: u8,
 }
 
 /// Compte les changements de sens d'une consigne, fenêtre glissante grossière.
@@ -95,11 +99,18 @@ impl OscillationWatch {
         self.warned_at_ms = Some(now_ms);
         self.reversals = 0;
         self.window_start_ms = now_ms;
+        let (pwm_a, pwm_b) = if previous < pwm {
+            (previous, pwm)
+        } else {
+            (pwm, previous)
+        };
         Some(Oscillation {
             reversals: MIN_REVERSALS,
             window_s: WINDOW_MS / 1_000,
             temp_min: self.temp_min,
             temp_max: self.temp_max,
+            pwm_a,
+            pwm_b,
         })
     }
 }
