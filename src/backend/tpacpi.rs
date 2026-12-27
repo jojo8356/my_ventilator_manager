@@ -1,6 +1,4 @@
 //! `thinkpad_acpi` via `/proc/acpi/ibm/fan` (crans 0..7 + watchdog).
-#![allow(unused_imports)]
-
 use super::*;
 use std::path::{Path, PathBuf};
 use anyhow::{bail, Context, Result};

@@ -1,6 +1,4 @@
 //! Descripteur d'un ventilateur physique (ce qu'il faut pour l'ouvrir).
-#![allow(unused_imports)]
-
 use super::*;
 use std::fs;
 use std::path::{Path, PathBuf};

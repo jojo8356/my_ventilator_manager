@@ -1,6 +1,4 @@
 //! Tests de découverte et de sélection des capteurs.
-#![allow(unused_imports)]
-
 use super::*;
 use std::path::PathBuf;
 

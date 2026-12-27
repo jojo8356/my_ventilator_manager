@@ -1,6 +1,4 @@
 //! hwmon : ouverture d'un canal `pwmN` et helpers d'écriture.
-#![allow(unused_imports)]
-
 use super::*;
 use std::path::{Path, PathBuf};
 use anyhow::{bail, Context, Result};

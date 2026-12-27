@@ -16,6 +16,10 @@ de tests.
 Aucun test ne doit exiger root : `--simulate` et `--dry-run` existent pour cela,
 et les tests d'intégration utilisent `DeviceSpec::Mock`.
 
+**162 tests** au total : 137 dans la bibliothèque (`cargo test --lib`), 25 dans
+`tests/` — 7 pour l'API sur socket réelle, 8 pour le contrat de la CLI, 10 pour
+la validation du TOML.
+
 ## 2. Lancer les tests
 
 ```bash

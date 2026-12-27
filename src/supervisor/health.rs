@@ -1,6 +1,4 @@
 //! Garde-fous du superviseur : watchdog matériel et quarantaine.
-#![allow(unused_imports)]
-
 use super::*;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU32, AtomicU64, AtomicU8, Ordering};
 use std::sync::{Arc, Condvar, Mutex};

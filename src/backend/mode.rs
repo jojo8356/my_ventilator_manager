@@ -1,6 +1,4 @@
 //! Mode courant d'un ventilateur et capacités déclarées par un backend.
-#![allow(unused_imports)]
-
 use super::*;
 use std::path::{Path, PathBuf};
 use anyhow::{bail, Context, Result};

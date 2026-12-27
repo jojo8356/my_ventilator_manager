@@ -1,6 +1,4 @@
 //! `check` : diagnostic complet (permissions, watchdog, cohérence).
-#![allow(unused_imports)]
-
 use super::*;
 use std::path::PathBuf;
 use std::sync::Arc;

@@ -1,6 +1,4 @@
 //! `gen-config` : écrit une configuration commentée prête à l'emploi.
-#![allow(unused_imports)]
-
 use super::*;
 use std::path::PathBuf;
 use std::sync::Arc;

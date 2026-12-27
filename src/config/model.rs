@@ -1,6 +1,4 @@
 //! Vue agrégée de la configuration et politique résolue d'un ventilateur.
-#![allow(unused_imports)]
-
 use super::*;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

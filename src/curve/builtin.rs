@@ -1,6 +1,4 @@
 //! Courbes intégrées (`silent`, `balanced`, `performance`).
-#![allow(unused_imports)]
-
 use super::*;
 use anyhow::{bail, Result};
 

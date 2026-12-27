@@ -1,6 +1,4 @@
 //! Types de capteurs et lecture d'un capteur unique.
-#![allow(unused_imports)]
-
 use super::*;
 use std::collections::BTreeMap;
 use std::fs;

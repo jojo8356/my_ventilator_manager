@@ -1,6 +1,4 @@
 //! Le cycle complet : garde-fous, courbe, bornes, coup de fouet, tachy.
-#![allow(unused_imports)]
-
 use super::*;
 use crate::config::ResolvedFan;
 use crate::curve::{self, Curve, CurveState, StepLimits};

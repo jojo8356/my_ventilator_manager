@@ -1,6 +1,4 @@
 //! Tests du contrôleur : fusion, lissage, courbe, garde-fous.
-#![allow(unused_imports)]
-
 use super::*;
 use crate::config::FanCfg;
 use crate::config::ResolvedFan;

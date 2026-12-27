@@ -1,6 +1,4 @@
 //! Validation de la configuration (tout ce qui est vérifiable hors matériel).
-#![allow(unused_imports)]
-
 use super::*;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

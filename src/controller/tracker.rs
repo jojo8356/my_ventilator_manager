@@ -1,6 +1,4 @@
 //! Lissage exponentiel, estimation de pente et anticipation.
-#![allow(unused_imports)]
-
 use super::*;
 use crate::config::ResolvedFan;
 use crate::curve::{self, Curve, CurveState, StepLimits};

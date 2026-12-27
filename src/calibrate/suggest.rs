@@ -1,6 +1,4 @@
 //! Analyse des mesures : proposition de courbe, gardes de plausibilité.
-#![allow(unused_imports)]
-
 use super::*;
 use std::time::Duration;
 use anyhow::{bail, Result};

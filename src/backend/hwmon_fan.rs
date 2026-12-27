@@ -1,6 +1,4 @@
 //! hwmon : implémentation du contrat `FanBackend` pour un canal `pwmN`.
-#![allow(unused_imports)]
-
 use super::*;
 use std::path::{Path, PathBuf};
 use anyhow::{bail, Context, Result};

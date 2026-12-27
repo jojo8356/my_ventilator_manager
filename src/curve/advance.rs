@@ -1,6 +1,4 @@
 //! Automate : hystérésis, temps de résidence et pentes bornées.
-#![allow(unused_imports)]
-
 use super::*;
 use anyhow::{bail, Result};
 

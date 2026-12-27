@@ -1,6 +1,4 @@
 //! Ventilateur simulé, adossé au modèle thermique de `crate::mock`.
-#![allow(unused_imports)]
-
 use super::*;
 use std::path::{Path, PathBuf};
 use anyhow::{bail, Context, Result};

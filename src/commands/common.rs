@@ -1,6 +1,4 @@
 //! Helpers partagés par les sous-commandes (capteurs, configuration).
-#![allow(unused_imports)]
-
 use super::*;
 use std::path::PathBuf;
 use std::sync::Arc;

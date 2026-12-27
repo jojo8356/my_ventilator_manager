@@ -1,6 +1,4 @@
 //! Tests de la logique de courbe (aucune E/S).
-#![allow(unused_imports)]
-
 use super::*;
 
     fn balanced() -> Curve {

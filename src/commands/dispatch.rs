@@ -1,6 +1,4 @@
 //! Aiguillage des sous-commandes.
-#![allow(unused_imports)]
-
 use super::*;
 use std::path::PathBuf;
 use std::sync::Arc;

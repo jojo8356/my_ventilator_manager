@@ -1,6 +1,4 @@
 //! Tests des backends (analyse procfs, codes de mode, mock).
-#![allow(unused_imports)]
-
 use super::*;
 
     #[test]

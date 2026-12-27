@@ -1,6 +1,4 @@
 //! Déroulé de la calibration : crans forcés, stabilisation, mesures.
-#![allow(unused_imports)]
-
 use super::*;
 use std::time::Duration;
 use anyhow::{bail, Result};

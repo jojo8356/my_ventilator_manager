@@ -1,6 +1,4 @@
 //! Pourquoi une consigne a été choisie (journalisation et télémétrie).
-#![allow(unused_imports)]
-
 use super::*;
 use crate::config::ResolvedFan;
 use crate::curve::{self, Curve, CurveState, StepLimits};

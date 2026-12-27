@@ -1,6 +1,4 @@
 //! Niveaux d'une courbe et conversions cran ThinkPad ↔ PWM.
-#![allow(unused_imports)]
-
 use super::*;
 use anyhow::{bail, Result};
 

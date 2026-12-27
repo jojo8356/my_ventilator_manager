@@ -1,6 +1,4 @@
 //! Configuration d'un ventilateur : entrée TOML et valeurs par défaut.
-#![allow(unused_imports)]
-
 use super::*;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

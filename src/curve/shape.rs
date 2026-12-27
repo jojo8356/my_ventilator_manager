@@ -1,6 +1,4 @@
 //! Courbe validée : structure immuable, recherche du palier cible.
-#![allow(unused_imports)]
-
 use super::*;
 use anyhow::{bail, Result};
 

@@ -1,6 +1,4 @@
 //! Le contrat commun à tous les ventilateurs.
-#![allow(unused_imports)]
-
 use super::*;
 use std::path::{Path, PathBuf};
 use anyhow::{bail, Context, Result};

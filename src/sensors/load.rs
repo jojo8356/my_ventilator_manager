@@ -1,6 +1,4 @@
 //! Lecture complète d'un tour de capteurs.
-#![allow(unused_imports)]
-
 use super::*;
 use std::collections::BTreeMap;
 use std::fs;

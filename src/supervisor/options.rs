@@ -1,6 +1,4 @@
 //! Options d'exécution (durée, redémarrages, statistiques).
-#![allow(unused_imports)]
-
 use super::*;
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU32, AtomicU64, AtomicU8, Ordering};

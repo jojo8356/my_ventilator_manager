@@ -1,6 +1,4 @@
 //! Tests de chargement, validation et cohérence des courbes.
-#![allow(unused_imports)]
-
 use super::*;
 
     #[test]

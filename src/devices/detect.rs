@@ -1,6 +1,4 @@
 //! Helpers de découverte : canaux hwmon, disponibilité de `thinkpad_acpi`.
-#![allow(unused_imports)]
-
 use super::*;
 use std::fs;
 use std::path::{Path, PathBuf};

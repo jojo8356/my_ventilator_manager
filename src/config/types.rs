@@ -1,6 +1,4 @@
 //! Types désérialisés : backend, nombres tolérants, section `[general]`.
-#![allow(unused_imports)]
-
 use super::*;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

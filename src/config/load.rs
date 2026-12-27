@@ -1,6 +1,4 @@
 //! Lecture du fichier TOML : emplacements, parsing, fallback intégré.
-#![allow(unused_imports)]
-
 use super::*;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

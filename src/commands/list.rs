@@ -1,6 +1,4 @@
 //! `list` : inventaire matériel et capteurs, sans rien piloter.
-#![allow(unused_imports)]
-
 use super::*;
 use std::path::PathBuf;
 use std::sync::Arc;

@@ -1,6 +1,4 @@
 //! `calibrate` : mesure consigne → régime.
-#![allow(unused_imports)]
-
 use super::*;
 use std::path::PathBuf;
 use std::sync::Arc;

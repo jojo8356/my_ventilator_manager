@@ -1,6 +1,4 @@
 //! Tests du superviseur : construction du plan et regroupement des threads.
-#![allow(unused_imports)]
-
 use super::*;
 use std::sync::Arc;
 use crate::config::Config;

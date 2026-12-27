@@ -1,6 +1,4 @@
 //! Tests de conversion des descripteurs et de détection en simulation.
-#![allow(unused_imports)]
-
 use super::*;
 use std::path::{Path, PathBuf};
 

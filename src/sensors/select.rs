@@ -1,6 +1,4 @@
 //! Motifs de sélection (`cpu`, `thinkpad:temp1`, …) et alias de capteurs.
-#![allow(unused_imports)]
-
 use super::*;
 use std::collections::BTreeMap;
 use std::fs;

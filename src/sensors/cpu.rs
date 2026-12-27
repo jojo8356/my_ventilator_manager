@@ -1,6 +1,4 @@
 //! Charge CPU (écart de `cpu` dans `/proc/stat`) et moyenne mobile.
-#![allow(unused_imports)]
-
 use super::*;
 use std::collections::BTreeMap;
 use std::fs;

@@ -1,6 +1,4 @@
 //! Tests d'analyse des mesures de calibration.
-#![allow(unused_imports)]
-
 use super::*;
 
     #[test]

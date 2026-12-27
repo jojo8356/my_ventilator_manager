@@ -1,6 +1,4 @@
 //! `run` : régulation en continu (le service systemd).
-#![allow(unused_imports)]
-
 use super::*;
 use std::net::SocketAddr;
 use std::path::PathBuf;

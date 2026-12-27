@@ -1,6 +1,4 @@
 //! Découverte des capteurs disponibles sur la machine.
-#![allow(unused_imports)]
-
 use super::*;
 use std::collections::BTreeMap;
 use std::fs;

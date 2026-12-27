@@ -1,6 +1,4 @@
 //! Fusion des capteurs de température d'un ventilateur.
-#![allow(unused_imports)]
-
 use super::*;
 use crate::config::ResolvedFan;
 use crate::curve::{self, Curve, CurveState, StepLimits};

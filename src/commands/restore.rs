@@ -1,6 +1,4 @@
 //! `restore` : rendre la main au BIOS/EC sur tous les ventilateurs.
-#![allow(unused_imports)]
-
 use super::*;
 use std::path::PathBuf;
 use std::sync::Arc;
