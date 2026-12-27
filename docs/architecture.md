@@ -39,7 +39,7 @@
 ## 2. Modules
 
 Un **dossier par module**, des fichiers de moins de 200 lignes (le plus gros du
-dépôt : `cli.rs`, 193 lignes). Chaque dossier ré-exporte son API depuis son `mod.rs`
+dépôt : `tests/api_e2e.rs`, 189 lignes). Chaque dossier ré-exporte son API depuis son `mod.rs`
 (`pub use`), donc les chemins `crate::curve::advance`,
 `crate::backend::FanBackend`, etc. sont inchangés.
 
@@ -47,27 +47,27 @@ dépôt : `cli.rs`, 193 lignes). Chaque dossier ré-exporte son API depuis son `
 |---|---|---|---|
 | `src/main.rs` (35) | — | binaire : arguments, journalisation, code de sortie | démarrage |
 | `src/lib.rs` (66) | — | bibliothèque : déclaration des modules, `deny(unsafe_code)` | non |
-| `src/commands/` | `mod` 34, `calibrate` 40, `check` 118, `common` 34, `dispatch` 54, `gen_config` 38, `list` 71, `monitor` 41, `restore` 43, `run` 120, `run_tests` 41 | une sous-commande par fichier (dispatch, list, check, run…) | oui |
-| `src/cli.rs` (193) | — | définition clap (globales + sous-commandes) | non |
-| `src/config/` | `mod` 37, `curves` 68, `fan` 90, `load` 54, `model` 39, `tests` 114, `types` 101, `validate` 84 | TOML, validation, courbes, profils | lecture fichier |
-| `src/curve/` | `mod` 31, `advance` 101, `builtin` 49, `level` 34, `shape` 92, `tests` 106 | courbes, hystérésis, pentes, cran ↔ PWM | non |
-| `src/controller/` | `mod` 32, `evaluate` 120, `fusion` 32, `policy` 77, `reason` 80, `runtime` 46, `tests` 161, `tracker` 64 | fusion, lissage, anticipation, garde-fous | non |
-| `src/sensors/` | `mod` 28, `basic` 22, `cpu` 57, `discover` 142, `load` 17, `select` 69, `sensor` 49, `tests` 50 | découverte `hwmon`/`thermal`, motifs, charge CPU | oui |
-| `src/devices/` | `mod` 34, `detect` 73, `detect_fans` 88, `diag` 81, `spec` 65, `tests` 30 | détection, `DeviceSpec` réouvrable, diagnostic | oui |
-| `src/backend/` | `mod` 35, `fan_trait` 45, `hwmon` 88, `hwmon_fan` 108, `mock` 82, `mode` 78, `tests` 37, `tpacpi` 124 | `FanBackend` : tpacpi, hwmon, mock | oui |
-| `src/supervisor/` | `mod` 68, `actuator` 84, `actuator_loop` 176, `devices_map` 67, `health` 63, `manual_tests` 88, `options` 51, `plan` 125, `restorer` 68, `run` 161, `sampler` 106, `session` 151, `shared` 114, `startup` 49, `telemetry` 103, `tests` 103 | threads, supervision, `Restorer`, télémétrie, consigne manuelle | oui |
-| `src/api/` | `mod` 72, `auth` 106, `auth_tests` 106, `config_dto` 189, `dto` 148, `input_tests` 141, `limits` 36, `meta` 73, `read` 140, `response` 124, `router` 58, `security_tests` 134, `server` 124, `state` 125, `support` 126, `tests` 132, `token` 114, `write` 184, `write_fields` 135, `write_tests` 124 | API interne axum/tokio : routes, auth, handlers, état | socket locale |
-| `src/json/` | `mod` 31, `convert` 47, `fields` 150, `form` 72, `parse` 170, `security_tests` 124, `tests` 78, `value` 167 | JSON maison : encodage (logs, API) et analyse des corps | non |
-| `src/logging/` | `mod` 86, `buffer` 89, `format` 149, `tests` 131 | journal texte/JSON + tampon circulaire pour `GET /logs` | stderr |
-| `src/monitor.rs` (178) | — | affichage temps réel (lecture seule) | oui |
-| `src/calibrate/` | `mod` 24, `run` 151, `suggest` 62, `tests` 31 | balayage consigne → régime, courbe proposée | oui |
-| `src/mock.rs` (177) | — | modèle thermique simulé | non |
+| `src/commands/` | `mod` 34, `calibrate` 33, `check` 116, `common` 24, `dispatch` 43, `gen_config` 25, `list` 61, `monitor` 31, `restore` 36, `run` 112 | une sous-commande par fichier (dispatch, list, check, run…) | oui |
+| `src/cli/` | `mod` 92, `command` 89, `help` 30 | définition clap (globales + sous-commandes) | non |
+| `src/config/` | `mod` 37, `curves` 63, `fan` 87, `load` 49, `model` 34, `tests` 112, `types` 94, `validate` 83 | TOML, validation, courbes, profils | lecture fichier |
+| `src/curve/` | `mod` 31, `advance` 98, `builtin` 46, `level` 30, `shape` 98, `tests` 111 | courbes, hystérésis, pentes, cran ↔ PWM | non |
+| `src/controller/` | `mod` 32, `evaluate` 123, `fusion` 28, `policy` 74, `reason` 75, `runtime` 43, `tests` 161, `tracker` 59 | fusion, lissage, anticipation, garde-fous | non |
+| `src/sensors/` | `mod` 28, `basic` 16, `cpu` 51, `discover` 142, `load` 11, `select` 66, `sensor` 44, `tests` 49 | découverte `hwmon`/`thermal`, motifs, charge CPU | oui |
+| `src/devices/` | `mod` 34, `detect` 68, `detect_fans` 83, `diag` 80, `spec` 59, `tests` 29 | détection, `DeviceSpec` réouvrable, diagnostic | oui |
+| `src/backend/` | `mod` 35, `fan_trait` 39, `hwmon` 84, `hwmon_fan` 102, `mock` 76, `mode` 69, `tests` 35, `tpacpi` 123 | `FanBackend` : tpacpi, hwmon, mock | oui |
+| `src/supervisor/` | `mod` 68, `actuator` 80, `actuator_loop` 166, `devices_map` 49, `health` 48, `manual_tests` 92, `options` 35, `plan` 116, `restorer` 53, `run` 148, `sampler` 101, `session` 148, `shared` 100, `startup` 34, `telemetry` 91, `tests` 88 | threads, supervision, `Restorer`, télémétrie, consigne manuelle | oui |
+| `src/api/` | `mod` 73, `auth` 106, `auth_tests` 106, `config_dto` 160, `curves_dto` 63, `dto` 188, `input_tests` 152, `limits` 36, `meta` 101, `read` 145, `response` 124, `router` 58, `security_tests` 150, `server` 141, `state` 125, `support` 129, `tests` 125, `token` 116, `write` 185, `write_fields` 136, `write_tests` 132 | API interne axum/tokio : routes, auth, handlers, état | socket locale |
+| `src/json/` | `mod` 31, `convert` 47, `fields` 183, `form` 72, `parse` 176, `security_tests` 130, `tests` 81, `value` 167 | JSON maison : encodage (logs, API) et analyse des corps | non |
+| `src/logging/` | `mod` 88, `buffer` 89, `format` 159, `tests` 187 | journal texte/JSON + tampon circulaire pour `GET /logs` | stderr |
+| `src/monitor.rs` (186) | — | affichage temps réel (lecture seule) | oui |
+| `src/calibrate/` | `mod` 23, `run` 148, `suggest` 57, `tests` 29 | balayage consigne → régime, courbe proposée | oui |
+| `src/mock.rs` (180) | — | modèle thermique simulé | non |
 | `src/signals.rs` (54) | — | SIGINT/SIGTERM/API → `AtomicBool` | oui |
-| `src/util.rs` (161) | — | sysfs/procfs, verrous, conversions | oui |
-| `tests/` | `api_e2e` 170, `cli` 81, `config` 102 | intégration : `api_e2e`, `cli`, `config` (socket réelle, aucun privilège) | non |
+| `src/util.rs` (165) | — | sysfs/procfs, verrous, conversions | oui |
+| `tests/` | `api_e2e` 189, `cli` 88, `config` 111 | intégration : `api_e2e`, `cli`, `config` (socket réelle, aucun privilège) | non |
 
-`src/` : 10042 lignes ; `tests/` : 353 lignes ; 162 tests
-(`#[test]` + `#[tokio::test]`). **Aucun fichier au-dessus de 199 lignes.**
+`src/` : 9993 lignes ; `tests/` : 388 lignes ; 162 tests
+(`#[test]` + `#[tokio::test]`). **Aucun fichier à 200 lignes ou plus.**
 
 Dépendances directes : `anyhow`, `clap` (+`clap_complete`), `env_logger`, `log`,
 `serde`, `toml`, et pour l'API `axum`, `tokio`, `tower`. `serde_json` et
