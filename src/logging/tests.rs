@@ -3,7 +3,13 @@
 use super::buffer;
 use super::format::{hhmmss_ms, iso8601, json_line, rank_from_name, text_line};
 use log::Level;
+use std::sync::Mutex;
 use std::time::{Duration, UNIX_EPOCH};
+
+/// Le tampon de journal est **global** au processus : deux tests qui le vident
+/// en même temps se voient l'un l'autre et échouent au hasard. Ce verrou les
+/// sérialise — c'est le seul état mutable partagé entre tests de la bibliothèque.
+static BUFFER_LOCK: Mutex<()> = Mutex::new(());
 
 #[test]
 fn dates_are_converted() {
@@ -68,6 +74,8 @@ use super::*;
 
 #[test]
 fn lines_are_filtered_and_ordered() {
+    // Sérialisé : voir BUFFER_LOCK.
+    let _guard = BUFFER_LOCK.lock().unwrap_or_else(|err| err.into_inner());
     buffer::clear();
     buffer::push(
         Level::Info,
@@ -149,6 +157,8 @@ fn level_names_are_mapped_both_ways() {
 
 #[test]
 fn the_buffer_never_grows_past_its_capacity() {
+    // Sérialisé : voir BUFFER_LOCK.
+    let _guard = BUFFER_LOCK.lock().unwrap_or_else(|err| err.into_inner());
     buffer::clear();
     for index in 0..(CAPACITY + 50) {
         buffer::push(
