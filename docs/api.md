@@ -280,6 +280,11 @@ piloté par `-q`, `-v`/`-vv` et `RUST_LOG`.
   `docs/threat-model.md` (T8).
 - Pas de streaming ni d'`EventSource` : pour suivre en continu, pollez `/status`
   (750 ms est déjà la période de la régulation).
+- Une connexion **demi-fermée** (`shutdown(SHUT_WR)`) juste après la requête ne
+  reçoit pas de réponse : hyper a `http1_half_close` à `false` par défaut et
+  referme la connexion dès qu'il lit un EOF. Envoyez `Connection: close` et
+  laissez le serveur fermer — c'est ce que font `curl`, les bibliothèques HTTP et
+  les sondes `systemd`.
 - Pas de modification de la configuration à chaud (`/config` est en lecture
   seule) : changez le TOML puis redémarrez le service ; ça évite de reconstruire
   les politiques sous les threads.

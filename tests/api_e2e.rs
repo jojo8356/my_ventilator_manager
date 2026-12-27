@@ -7,9 +7,15 @@
 //!
 //! Aucun privilège, aucun matériel : le plan est simulé et l'écoute se fait sur
 //! le port 0 (attribué par le noyau), donc les tests sont parallélisables.
+//!
+//! Piège à connaître : le client **ne doit pas** faire `shutdown(Write)` après
+//! avoir envoyé sa requête. hyper a `http1_half_close` à `false` par défaut, et
+//! ferme alors la connexion dès qu'il lit un EOF — la réponse en cours d'écriture
+//! est abandonnée, le client lit zéro octet sans la moindre erreur. C'est
+//! `Connection: close` qui borne l'échange, pas une demi-fermeture.
 
 use std::io::{Read, Write};
-use std::net::{Shutdown, SocketAddr, TcpStream};
+use std::net::{SocketAddr, TcpStream};
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -54,12 +60,12 @@ fn http(addr: SocketAddr, request: &str) -> String {
     // Un serveur qui refuse (413) peut fermer avant la fin : l'erreur d'écriture
     // est normale et ne doit pas faire échouer le test.
     let written = stream.write_all(request.as_bytes());
-    let _ = stream.shutdown(Shutdown::Write);
     let mut response = String::new();
     let read = stream.read_to_string(&mut response);
     if response.is_empty() {
-        // Connexion acceptée puis refermée sans un octet : défaut du serveur,
-        // pas du test. On veut le diagnostic exact (EOF, RST, délai dépassé).
+        // Connexion acceptée puis refermée sans un octet. Le cas le plus probable
+        // reste une demi-fermeture côté client (voir l'en-tête du fichier) ;
+        // l'erreur de lecture, elle, distingue RST et délai dépassé.
         eprintln!(
             "réponse vide sur {addr} pour {request:?} — écriture {written:?}, lecture {read:?}"
         );
