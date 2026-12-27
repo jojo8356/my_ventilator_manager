@@ -85,7 +85,9 @@ pub(crate) fn actuator_main(context: &ActuatorContext) -> Result<()> {
             }
             publish(&context.tel[fan], &target, rpm);
 
-            let osc = runtime.oscillation.observe(target.pwm, target.temp_effective, now_ms);
+            let osc = runtime
+                .oscillation
+                .observe(target.pwm, target.temp_effective, now_ms);
             if let Some(osc) = osc {
                 warn!(
                     "« {} » : {} changements de sens en {} s entre {:.0} et {:.0} °C — la \
