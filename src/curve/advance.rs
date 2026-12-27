@@ -1,6 +1,5 @@
 //! Automate : hystérésis, temps de résidence et pentes bornées.
 use super::*;
-use anyhow::{bail, Result};
 
 /// Limites de vitesse de variation, exprimées en unités PWM.
 #[derive(Clone, Copy, Debug)]

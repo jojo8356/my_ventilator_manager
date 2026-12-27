@@ -1,7 +1,5 @@
 //! Pourquoi une consigne a été choisie (journalisation et télémétrie).
 use super::*;
-use crate::config::ResolvedFan;
-use crate::curve::{self, Curve, CurveState, StepLimits};
 
 /// Pourquoi une consigne a été choisie (utile dans les logs et le moniteur).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

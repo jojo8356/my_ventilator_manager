@@ -1,6 +1,5 @@
 //! Courbes intégrées (`silent`, `balanced`, `performance`).
 use super::*;
-use anyhow::{bail, Result};
 
 /// Courbes intégrées : utilisables sans fichier de configuration.
 pub fn builtin(name: &str) -> Option<Curve> {

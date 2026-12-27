@@ -1,7 +1,6 @@
 //! Le cycle complet : garde-fous, courbe, bornes, coup de fouet, tachy.
 use super::*;
-use crate::config::ResolvedFan;
-use crate::curve::{self, Curve, CurveState, StepLimits};
+use crate::curve;
 
 /// Calcule la consigne PWM pour un cycle.
 ///

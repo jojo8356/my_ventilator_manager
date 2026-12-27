@@ -1,9 +1,5 @@
 //! Motifs de sélection (`cpu`, `thinkpad:temp1`, …) et alias de capteurs.
 use super::*;
-use std::collections::BTreeMap;
-use std::fs;
-use std::path::{Path, PathBuf};
-use crate::util;
 
 impl SensorSet {
     /// Résout des motifs de sélection (`cpu`, `coretemp`, `thinkpad:temp1`, …) en

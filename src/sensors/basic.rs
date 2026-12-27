@@ -1,9 +1,5 @@
 //! Accès à la liste des capteurs retenus.
 use super::*;
-use std::collections::BTreeMap;
-use std::fs;
-use std::path::{Path, PathBuf};
-use crate::util;
 
 impl SensorSet {
     pub fn all(&self) -> &[TempSensor] {

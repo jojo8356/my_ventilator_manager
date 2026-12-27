@@ -1,19 +1,8 @@
 //! État partagé entre l'échantillonneur, les actionneurs et l'API.
 use super::*;
-use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU32, AtomicU64, AtomicU8, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
-use std::thread::JoinHandle;
-use std::time::{Duration, Instant};
-use anyhow::{bail, Context, Result};
-use log::{debug, error, info, warn};
-use crate::backend::{FanBackend, FanMode};
-use crate::config::Config;
-use crate::controller::{self, Policy, Runtime, Target};
-use crate::devices::DeviceSpec;
-use crate::sensors::{CpuLoadSampler, SensorSet};
-use crate::signals;
+use std::time::Instant;
 use crate::util;
-use crate::mock;
 
 /// Échantillon de capteurs partagé entre threads.
 #[derive(Clone, Debug)]

@@ -1,10 +1,8 @@
 //! Diagnostic matériel (`list`, `check`) et ouverture groupée.
 use super::*;
-use std::fs;
-use std::path::{Path, PathBuf};
-use anyhow::{bail, Context, Result};
-use crate::backend::{FanBackend, HwmonFan, MockFan, TpacpiFan};
-use crate::config::BackendKind;
+use std::path::Path;
+use anyhow::Result;
+use crate::backend::FanBackend;
 use crate::util;
 
 /// Résumé multi-lignes de l'environnement matériel (commande `list` / `check`).

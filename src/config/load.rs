@@ -1,10 +1,9 @@
 //! Lecture du fichier TOML : emplacements, parsing, fallback intégré.
 use super::*;
-use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use anyhow::{bail, Context, Result};
+use anyhow::Result;
 use serde::{Deserialize, Deserializer};
-use crate::curve::{builtin, Curve, Level};
+use crate::curve::builtin;
 use crate::util;
 
 impl Config {

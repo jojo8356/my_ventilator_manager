@@ -1,8 +1,5 @@
 //! Charge CPU (écart de `cpu` dans `/proc/stat`) et moyenne mobile.
 use super::*;
-use std::collections::BTreeMap;
-use std::fs;
-use std::path::{Path, PathBuf};
 use crate::util;
 
 /// Échantillonneur de charge CPU basé sur `/proc/stat`.

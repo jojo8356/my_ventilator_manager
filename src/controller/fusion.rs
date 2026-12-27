@@ -1,7 +1,5 @@
 //! Fusion des capteurs de température d'un ventilateur.
 use super::*;
-use crate::config::ResolvedFan;
-use crate::curve::{self, Curve, CurveState, StepLimits};
 
 /// Températures aberrantes rejetées (capteur non initialisé, valeur sentinelle).
 pub const TEMP_MIN_VALID: f32 = -10.0;

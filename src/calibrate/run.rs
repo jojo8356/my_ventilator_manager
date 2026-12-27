@@ -3,7 +3,6 @@ use super::*;
 use std::time::Duration;
 use anyhow::{bail, Result};
 use log::{info, warn};
-use crate::backend::FanBackend;
 use crate::curve::{thinkpad_level_to_pwm, PWM_PER_LEVEL};
 use crate::devices::DeviceSpec;
 use crate::sensors::SensorSet;

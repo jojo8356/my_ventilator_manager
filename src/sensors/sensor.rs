@@ -1,8 +1,6 @@
 //! Types de capteurs et lecture d'un capteur unique.
 use super::*;
-use std::collections::BTreeMap;
-use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use crate::util;
 
 /// Nature d'un capteur simulé (voir `--simulate`).

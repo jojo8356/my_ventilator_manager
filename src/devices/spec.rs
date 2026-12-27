@@ -1,11 +1,8 @@
 //! Descripteur d'un ventilateur physique (ce qu'il faut pour l'ouvrir).
 use super::*;
-use std::fs;
-use std::path::{Path, PathBuf};
-use anyhow::{bail, Context, Result};
+use std::path::PathBuf;
+use anyhow::Result;
 use crate::backend::{FanBackend, HwmonFan, MockFan, TpacpiFan};
-use crate::config::BackendKind;
-use crate::util;
 
 /// Descripteur sérialisable d'un ventilateur.
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -1,19 +1,12 @@
 //! Plan d'exécution : un groupe de threads par politique distincte.
 use super::*;
-use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU32, AtomicU64, AtomicU8, Ordering};
-use std::sync::{Arc, Condvar, Mutex};
-use std::thread::JoinHandle;
-use std::time::{Duration, Instant};
-use anyhow::{bail, Context, Result};
-use log::{debug, error, info, warn};
-use crate::backend::{FanBackend, FanMode};
+use std::sync::Arc;
+use anyhow::{bail, Result};
+use log::warn;
 use crate::config::Config;
-use crate::controller::{self, Policy, Runtime, Target};
+use crate::controller::Policy;
 use crate::devices::DeviceSpec;
-use crate::sensors::{CpuLoadSampler, SensorSet};
-use crate::signals;
-use crate::util;
-use crate::mock;
+use crate::sensors::SensorSet;
 
 /// Groupe d'actionneurs : des ventilateurs pilotés par un seul thread.
 #[derive(Clone, Debug)]

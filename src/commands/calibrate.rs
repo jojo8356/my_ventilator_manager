@@ -1,17 +1,9 @@
 //! `calibrate` : mesure consigne → régime.
 use super::*;
-use std::path::PathBuf;
-use std::sync::Arc;
 use std::time::Duration;
-use anyhow::{bail, Context, Result};
+use anyhow::{bail, Result};
 use clap::{CommandFactory, Parser};
-use log::{info, warn};
-use crate::backend::FanBackend;
-use crate::cli::{Cli, Command};
-use crate::config::Config;
-use crate::monitor::MonitorOptions;
-use crate::sensors::SensorSet;
-use crate::supervisor::{Plan, RunOptions};
+use crate::cli::Cli;
 
 pub(crate) fn cmd_calibrate(cli: &Cli, dwell: f64, max_temp: f32) -> Result<std::process::ExitCode> {
     let cfg = load_config(cli)?;

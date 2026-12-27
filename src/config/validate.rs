@@ -1,11 +1,7 @@
 //! Validation de la configuration (tout ce qui est vérifiable hors matériel).
 use super::*;
-use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
-use anyhow::{bail, Context, Result};
+use anyhow::{bail, Result};
 use serde::{Deserialize, Deserializer};
-use crate::curve::{builtin, Curve, Level};
-use crate::util;
 
 impl Config {
     /// Vérifie la cohérence de la configuration et renvoie une erreur explicite

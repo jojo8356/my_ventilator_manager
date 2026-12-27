@@ -1,19 +1,9 @@
 //! Télémétrie par ventilateur (compteurs) et résumé périodique.
 use super::*;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU32, AtomicU64, AtomicU8, Ordering};
-use std::sync::{Arc, Condvar, Mutex};
-use std::thread::JoinHandle;
-use std::time::{Duration, Instant};
-use anyhow::{bail, Context, Result};
-use log::{debug, error, info, warn};
-use crate::backend::{FanBackend, FanMode};
-use crate::config::Config;
-use crate::controller::{self, Policy, Runtime, Target};
-use crate::devices::DeviceSpec;
-use crate::sensors::{CpuLoadSampler, SensorSet};
-use crate::signals;
-use crate::util;
-use crate::mock;
+use log::info;
+use crate::backend::FanMode;
+use crate::controller;
 
 /// Télémétrie sans verrou d'un ventilateur (lue par le moniteur, `SIGUSR`-libre).
 #[derive(Debug)]

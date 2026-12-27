@@ -1,17 +1,8 @@
 //! Aiguillage des sous-commandes.
 use super::*;
-use std::path::PathBuf;
-use std::sync::Arc;
-use std::time::Duration;
-use anyhow::{bail, Context, Result};
+use anyhow::Result;
 use clap::{CommandFactory, Parser};
-use log::{info, warn};
-use crate::backend::FanBackend;
 use crate::cli::{Cli, Command};
-use crate::config::Config;
-use crate::monitor::MonitorOptions;
-use crate::sensors::SensorSet;
-use crate::supervisor::{Plan, RunOptions};
 
 /// Exécute la sous-commande demandée.
 pub fn dispatch(cli: &Cli) -> Result<std::process::ExitCode> {

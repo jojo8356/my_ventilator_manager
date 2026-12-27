@@ -1,9 +1,8 @@
 //! `thinkpad_acpi` via `/proc/acpi/ibm/fan` (crans 0..7 + watchdog).
 use super::*;
-use std::path::{Path, PathBuf};
-use anyhow::{bail, Context, Result};
+use std::path::PathBuf;
+use anyhow::Result;
 use crate::curve;
-use crate::mock;
 use crate::util;
 
 #[derive(Clone, Debug, Default)]

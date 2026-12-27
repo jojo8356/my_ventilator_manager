@@ -1,11 +1,8 @@
 //! Stratégies de détection : simulateur, `tpacpi`, `hwmon`, `auto`.
 use super::*;
-use std::fs;
-use std::path::{Path, PathBuf};
-use anyhow::{bail, Context, Result};
-use crate::backend::{FanBackend, HwmonFan, MockFan, TpacpiFan};
+use std::path::PathBuf;
+use anyhow::{bail, Result};
 use crate::config::BackendKind;
-use crate::util;
 
 pub fn detect_devices(pref: BackendKind, simulate: bool) -> Result<Vec<DeviceSpec>> {
     if simulate {

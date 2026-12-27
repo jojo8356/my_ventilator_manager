@@ -1,10 +1,6 @@
 //! Le contrat commun à tous les ventilateurs.
 use super::*;
-use std::path::{Path, PathBuf};
-use anyhow::{bail, Context, Result};
-use crate::curve;
-use crate::mock;
-use crate::util;
+use anyhow::Result;
 
 pub trait FanBackend: Send {
     /// Identifiant stable (`thinkpad:tpacpi`, `thinkpad:pwm1`, `mock:cpu`, …).

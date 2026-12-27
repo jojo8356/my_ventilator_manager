@@ -1,10 +1,5 @@
 //! Mode courant d'un ventilateur et capacités déclarées par un backend.
 use super::*;
-use std::path::{Path, PathBuf};
-use anyhow::{bail, Context, Result};
-use crate::curve;
-use crate::mock;
-use crate::util;
 
 
 /// Mode de fonctionnement courant d'un ventilateur.

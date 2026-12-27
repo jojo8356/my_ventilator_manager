@@ -1,17 +1,12 @@
 //! `run` : régulation en continu (le service systemd).
 use super::*;
 use std::net::SocketAddr;
-use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
-use anyhow::{bail, Context, Result};
+use anyhow::{bail, Result};
 use clap::{CommandFactory, Parser};
-use log::{info, warn};
-use crate::backend::FanBackend;
-use crate::cli::{Cli, Command};
-use crate::config::Config;
-use crate::monitor::MonitorOptions;
-use crate::sensors::SensorSet;
+use log::warn;
+use crate::cli::Cli;
 use crate::supervisor::{Plan, RunOptions};
 
 pub(crate) fn cmd_run(

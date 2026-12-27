@@ -1,19 +1,12 @@
 //! Boucle principale : surveillance, redémarrages et sortie propre.
 use super::*;
-use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU32, AtomicU64, AtomicU8, Ordering};
-use std::sync::{Arc, Condvar, Mutex};
-use std::thread::JoinHandle;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
-use anyhow::{bail, Context, Result};
-use log::{debug, error, info, warn};
-use crate::backend::{FanBackend, FanMode};
-use crate::config::Config;
-use crate::controller::{self, Policy, Runtime, Target};
-use crate::devices::DeviceSpec;
-use crate::sensors::{CpuLoadSampler, SensorSet};
+use anyhow::Result;
+use log::{info, warn};
 use crate::signals;
 use crate::util;
-use crate::mock;
 use crate::api::{serve, ApiState};
 
 /// Lance la régulation jusqu'à l'arrêt demandé (durée, `--once`, signal).

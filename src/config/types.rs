@@ -1,11 +1,7 @@
 //! Types désérialisés : backend, nombres tolérants, section `[general]`.
 use super::*;
-use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
-use anyhow::{bail, Context, Result};
+use anyhow::{bail, Result};
 use serde::{Deserialize, Deserializer};
-use crate::curve::{builtin, Curve, Level};
-use crate::util;
 
 /// Backend à utiliser.
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Default)]

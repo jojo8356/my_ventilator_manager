@@ -1,10 +1,7 @@
 //! Ventilateur simulé, adossé au modèle thermique de `crate::mock`.
 use super::*;
-use std::path::{Path, PathBuf};
-use anyhow::{bail, Context, Result};
-use crate::curve;
+use anyhow::Result;
 use crate::mock;
-use crate::util;
 
 
 // ---------------------------------------------------------------------------

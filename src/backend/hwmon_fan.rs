@@ -1,9 +1,6 @@
 //! hwmon : implémentation du contrat `FanBackend` pour un canal `pwmN`.
 use super::*;
-use std::path::{Path, PathBuf};
-use anyhow::{bail, Context, Result};
-use crate::curve;
-use crate::mock;
+use anyhow::Result;
 use crate::util;
 
 

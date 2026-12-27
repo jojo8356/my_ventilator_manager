@@ -1,11 +1,8 @@
 //! Configuration d'un ventilateur : entrée TOML et valeurs par défaut.
 use super::*;
-use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
-use anyhow::{bail, Context, Result};
+use anyhow::{bail, Result};
 use serde::{Deserialize, Deserializer};
-use crate::curve::{builtin, Curve, Level};
-use crate::util;
+use crate::curve::{Curve, Level};
 
 /// Courbe telle qu'écrite dans le TOML (triplets `[pwm, up, down]`).
 #[derive(Clone, Debug, Deserialize)]

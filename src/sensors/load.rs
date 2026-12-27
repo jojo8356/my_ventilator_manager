@@ -1,9 +1,5 @@
 //! Lecture complète d'un tour de capteurs.
 use super::*;
-use std::collections::BTreeMap;
-use std::fs;
-use std::path::{Path, PathBuf};
-use crate::util;
 
 impl SensorSet {
     /// Lit tous les capteurs ; l'index de chaque valeur correspond à celui de

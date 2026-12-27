@@ -1,11 +1,9 @@
 //! Courbes effectives, profils de refroidissement et garde-fou thermique.
 use super::*;
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
-use anyhow::{bail, Context, Result};
+use anyhow::{bail, Result};
 use serde::{Deserialize, Deserializer};
 use crate::curve::{builtin, Curve, Level};
-use crate::util;
 
 impl Config {
     /// Table des courbes : intégrées puis surchargées par le fichier.

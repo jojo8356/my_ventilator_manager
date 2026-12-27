@@ -1,11 +1,8 @@
 //! Vue agrégée de la configuration et politique résolue d'un ventilateur.
 use super::*;
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
-use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Deserializer};
-use crate::curve::{builtin, Curve, Level};
-use crate::util;
+use crate::curve::Curve;
 
 /// Configuration complète.
 #[derive(Clone, Debug, Deserialize)]

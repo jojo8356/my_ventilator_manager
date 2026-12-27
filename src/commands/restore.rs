@@ -1,17 +1,10 @@
 //! `restore` : rendre la main au BIOS/EC sur tous les ventilateurs.
 use super::*;
-use std::path::PathBuf;
-use std::sync::Arc;
-use std::time::Duration;
-use anyhow::{bail, Context, Result};
+use anyhow::Result;
 use clap::{CommandFactory, Parser};
-use log::{info, warn};
-use crate::backend::FanBackend;
-use crate::cli::{Cli, Command};
+use log::warn;
+use crate::cli::Cli;
 use crate::config::Config;
-use crate::monitor::MonitorOptions;
-use crate::sensors::SensorSet;
-use crate::supervisor::{Plan, RunOptions};
 
 pub(crate) fn cmd_restore(cli: &Cli) -> Result<std::process::ExitCode> {
     let cfg = Config::load(cli.config.as_deref())?.0;
