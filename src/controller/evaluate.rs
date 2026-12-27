@@ -2,7 +2,6 @@
 #![allow(unused_imports)]
 
 use super::*;
-use crate::curve;
 use crate::config::ResolvedFan;
 use crate::curve::{self, Curve, CurveState, StepLimits};
 
