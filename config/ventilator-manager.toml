@@ -51,6 +51,9 @@ kind = "auto"
 #    pwm  = consigne 0..255 (sur ThinkPad : 8 crans utiles, 255/7 ≈ 36 par cran)
 #    up   = température °C à laquelle on MONTE à ce niveau
 #    down = température °C à laquelle on REDESCEND au niveau précédent (<= up)
+#  Le *premier* niveau est le plancher : il n'a pas de niveau précédent, donc son
+#  `down` n'est jamais lu (il est ramené à `up` au chargement). Écrire 46 en face
+#  de `[0, 0, 46]` ne change rien — c'est un repère de lecture, pas un seuil.
 #  Un ThinkPad accepte 36 → cran 1, 73 → cran 2, ... 255 → cran 7.
 # -----------------------------------------------------------------------------
 

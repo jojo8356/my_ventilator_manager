@@ -55,9 +55,11 @@ fn lone_surrogates_and_control_characters_do_not_panic() {
 
 #[test]
 fn duplicate_keys_are_accepted_deterministically() {
+    // Un doublon est accepté, mais une seule valeur subsiste : la **dernière**.
+    // (RFC 8259 laisse le choix ; on tranche et on le documente.)
     let fields = Fields::parse_object(r#"{"pwm":1,"pwm":2}"#).expect("objet");
-    assert!(fields.get_u64("pwm").is_some());
-    assert_eq!(fields.keys().len(), 2);
+    assert_eq!(fields.get_u64("pwm"), Some(2), "la dernière valeur doit gagner");
+    assert_eq!(fields.keys().len(), 1, "pas de clé fantôme");
 }
 
 #[test]

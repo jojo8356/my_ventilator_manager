@@ -101,9 +101,15 @@ impl Fields {
     }
 
     pub fn get_u64(&self, key: &str) -> Option<u64> {
-        self.get_f64(key)
-            .filter(|value| *value >= 0.0)
-            .map(|value| value as u64)
+        // 2^64 : première valeur non représentable en `u64`, exacte en f64.
+        const LIMIT: f64 = 18_446_744_073_709_551_616.0;
+        let value = self.get_f64(key)?;
+        // Un `as u64` saturerait à `u64::MAX` : une valeur absurde deviendrait
+        // une consigne plausible. On refuse, et c'est l'appelant qui explique.
+        if !value.is_finite() || value < 0.0 || value >= LIMIT {
+            return None;
+        }
+        Some(value as u64)
     }
 
     pub fn get_u8(&self, key: &str) -> Option<u8> {

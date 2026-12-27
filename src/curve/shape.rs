@@ -18,14 +18,19 @@ impl Curve {
     /// - au moins un niveau ;
     /// - `pwm` croissants (une courbe qui redescend crée des à-coups) ;
     /// - `up` croissants ;
-    /// - `down <= up` pour chaque niveau (bande d'hystérésis positive) ;
+    /// - `down <= up` à partir du **deuxième** niveau (hystérésis positive) ;
     /// - le premier niveau démarre à `up <= 1 °C` (état de repos défini).
+    ///
+    /// Le niveau 0 est le plancher : `advance` ne le quitte jamais vers le bas,
+    /// donc son `down` n'est jamais lu. On l'ignore à la validation **et** on le
+    /// ramène à `up` pour que l'invariant reste vrai sur les données — les
+    /// courbes livrées écrivent `[0, 0, 46]` sans que cela ne signifie rien.
     pub fn new(name: &str, mut levels: Vec<Level>) -> Result<Self> {
         if levels.is_empty() {
             bail!("courbe « {name} » : aucun niveau défini");
         }
         for (i, lvl) in levels.iter().enumerate() {
-            if lvl.down > lvl.up {
+            if i > 0 && lvl.down > lvl.up {
                 bail!(
                     "courbe « {name} » niveau {i} : down ({}) > up ({}) — l'hystérésis serait négative",
                     lvl.down,
@@ -55,6 +60,9 @@ impl Curve {
             // que de rejeter la config : c'est sans danger et évite un piège.
             levels[0].up = 0.0;
         }
+        // Champ mort au plancher : on le neutralise pour que `down <= up` reste
+        // vérifiable partout ailleurs.
+        levels[0].down = levels[0].up;
         Ok(Self {
             name: name.to_string(),
             levels,

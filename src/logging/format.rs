@@ -63,7 +63,7 @@ pub fn text_line(level: Level, target: &str, message: &str, at: SystemTime) -> S
     format!(
         "{} {:<5} {}: {}",
         hhmmss_ms(at),
-        level_name(level),
+        level_name(level).to_ascii_uppercase(),
         short_target(target),
         sanitise(message)
     )
