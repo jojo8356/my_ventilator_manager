@@ -25,6 +25,7 @@ fn mode_codes_are_stable() {
 
 #[test]
 fn mock_backend_roundtrip() {
+    let _guard = crate::mock::test_guard();
     crate::mock::reset();
     let mut fan = MockFan::new(1);
     fan.set_pwm(200).expect("pwm");

@@ -16,7 +16,7 @@ de tests.
 Aucun test ne doit exiger root : `--simulate` et `--dry-run` existent pour cela,
 et les tests d'intégration utilisent `DeviceSpec::Mock`.
 
-**162 tests** au total : 137 dans la bibliothèque (`cargo test --lib`), 25 dans
+**164 tests** au total : 139 dans la bibliothèque (`cargo test --lib`), 25 dans
 `tests/` — 7 pour l'API sur socket réelle, 8 pour le contrat de la CLI, 10 pour
 la validation du TOML.
 
@@ -59,6 +59,7 @@ remplissent) et le drapeau d'arrêt (remis à zéro par `signals::reset`).
 | job | bloquant | rôle |
 |---|---|---|
 | `test` (stable, beta) | oui | compilation, tests, doc testée |
+| `warnings` | oui | `cargo build --all-targets` sans le moindre avertissement |
 | `clippy` (correction) | oui | `clippy::correctness`, `clippy::suspicious` |
 | `docs` | oui | `cargo doc --document-private-items` |
 | `msrv` (1.85) | oui | compile avec la version annoncée dans `Cargo.toml` |
@@ -89,5 +90,10 @@ rouge y serait un vrai défaut, pas du bruit de fond.
    explique *le risque* couvert.
 3. Pas de matériel, pas de root, pas de `sleep` long : le test doit tenir en
    quelques millisecondes et fonctionner en parallèle.
-4. Un correctif de sécurité **arrive avec** son test ; `SECURITY.md` liste la
+4. État global (monde simulé, tampon de journal) : le test prend
+   `mock::test_guard()` ou `BUFFER_LOCK`. Sans cela, deux tests se marchent
+   dessus et le résultat dépend de l'ordonnancement des threads — c'est
+   exactement pourquoi `fan_stops_below_stall_pwm` échouait une fois sur cinq
+   alors que tout le reste était vert.
+5. Un correctif de sécurité **arrive avec** son test ; `SECURITY.md` liste la
    correspondance garantie → test.
