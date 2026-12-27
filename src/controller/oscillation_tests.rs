@@ -1,6 +1,7 @@
 //! Tests du guetteur de yo-yo.
 use super::oscillation::MIN_REVERSALS;
 use super::*;
+use crate::curve::builtin;
 
 /// Alterne 0 et 36 toutes les 10 s, comme le fait le profil `silent` sur une
 /// machine qui ne tient pas le repos ventilateur arrêté ; la température suit
@@ -79,4 +80,55 @@ fn a_climb_never_counts_as_reversal() {
     for (step, pwm) in climb.into_iter().enumerate() {
         assert_eq!(watch.observe(pwm, 40.0, step as u64 * 5_000), None);
     }
+}
+
+#[test]
+fn a_confirmed_yo_yo_suggests_a_wider_band() {
+    let mut watch = OscillationWatch::new();
+    assert_eq!(flap(&mut watch, 0, 6).len(), 1);
+    let curve = builtin("silent").expect("courbe livrée");
+    let suggestions = watch.suggestions(&curve);
+    assert_eq!(suggestions.len(), 1);
+    let s = suggestions[0];
+    assert_eq!(s.pwm_b, 36);
+    assert_eq!(s.amplitude_c, 10.0); // 48 → 58 °C pendant l'oscillation
+    assert_eq!(s.up, 54.0);
+    assert_eq!(s.down_current, 51.0);
+    assert_eq!(s.down_suggested, 42.0); // 54 − (10 + 2)
+    assert!(s.down_suggested < s.down_current);
+}
+
+#[test]
+fn a_load_burst_is_not_a_yo_yo() {
+    // Une compilation : montée franche puis descente, un seul changement de sens.
+    // Relevé réel du T560 : 8,5 °C parcourus ainsi, sans aucune oscillation.
+    let burst = [
+        (0u8, 46.0),
+        (36, 57.0),
+        (73, 61.0),
+        (110, 66.0),
+        (73, 63.0),
+        (36, 52.0),
+        (0, 47.0),
+    ];
+    let mut watch = OscillationWatch::new();
+    for (step, (pwm, temp)) in burst.into_iter().enumerate() {
+        assert_eq!(watch.observe(pwm, temp, step as u64 * 10_000), None);
+    }
+    let curve = builtin("silent").expect("courbe livrée");
+    assert!(watch.swings().is_empty());
+    assert!(watch.suggestions(&curve).is_empty());
+}
+
+#[test]
+fn a_small_amplitude_never_narrows_the_band() {
+    let mut watch = OscillationWatch::new();
+    // Oscillation confirmée, mais 0,5 °C d'amplitude : la bande actuelle suffit.
+    for step in 0..=6u64 {
+        let pwm = if step % 2 == 0 { 0 } else { 36 };
+        let temp = if pwm == 0 { 50.0 } else { 50.5 };
+        watch.observe(pwm, temp, step * 10_000);
+    }
+    let curve = builtin("silent").expect("courbe livrée");
+    assert!(watch.suggestions(&curve).is_empty());
 }

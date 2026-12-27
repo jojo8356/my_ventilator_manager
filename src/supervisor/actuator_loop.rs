@@ -85,9 +85,6 @@ pub(crate) fn actuator_main(context: &ActuatorContext) -> Result<()> {
             }
             publish(&context.tel[fan], &target, rpm);
 
-            runtime
-                .swing
-                .observe(target.pwm, target.temp_effective, now_ms);
             let osc = runtime
                 .oscillation
                 .observe(target.pwm, target.temp_effective, now_ms);

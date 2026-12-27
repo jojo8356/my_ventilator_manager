@@ -16,7 +16,7 @@ de tests.
 Aucun test ne doit exiger root : `--simulate` et `--dry-run` existent pour cela,
 et les tests d'intégration utilisent `DeviceSpec::Mock`.
 
-**174 tests** au total : 149 dans la bibliothèque (`cargo test --lib`), 25 dans
+**172 tests** au total : 147 dans la bibliothèque (`cargo test --lib`), 25 dans
 `tests/` — 7 pour l'API sur socket réelle, 8 pour le contrat de la CLI, 10 pour
 la validation du TOML.
 
@@ -36,7 +36,7 @@ cargo test -- --nocapture       # voir la sortie du journal
 | courbes et hystérésis | `src/curve/tests.rs` | montée/descente, temps de résidence |
 | décision | `src/controller/tests.rs` | panique, urgence, anti-tachy-muet, anticipation |
 | yo-yo | `src/controller/oscillation_tests.rs` | bascules rapides vs montée lente, délai de garde |
-| auto-réglage | `src/controller/swing_tests.rs` | amplitude mesurée, charge lente ignorée, bande jamais rétrécie |
+| auto-réglage | `src/controller/oscillation_tests.rs` | amplitude sur oscillation confirmée, pic de charge ignoré, bande jamais rétrécie |
 | de bout en bout | `tests/api_e2e.rs` | vraie socket, 401, 413, slowloris |
 | sécurité API | `src/api/security_tests.rs` | jeton partout, en-têtes, `/healthz` muet |
 | entrées hostiles | `src/api/input_tests.rs` | traversée, `%00`, bodies malformés, bornes |
