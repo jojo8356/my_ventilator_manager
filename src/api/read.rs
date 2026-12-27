@@ -67,6 +67,11 @@ pub async fn fan(
     State(state): State<Arc<ApiState>>,
     Path(selector): Path<String>,
 ) -> Result<Json, ApiError> {
+    // Un segment vide après décodage (`/fans/%0A`) ne désigne aucun ventilateur.
+    // Sans ce garde-fou, `resolve_fans("")` répondrait « tous », donc 200.
+    if selector.trim().is_empty() {
+        return Err(ApiError::not_found("ventilateur « » inconnu"));
+    }
     match state.resolve_fans(&selector) {
         Ok(indices) => Ok(dto::fan(&state, indices[0])),
         Err(err) => Err(ApiError::not_found(err.to_string())),

@@ -42,8 +42,7 @@ pub fn fields_from(headers: &HeaderMap, body: &Bytes) -> Result<Fields, ApiError
 /// Valeur d'un champ : corps d'abord, chaîne de requête ensuite.
 pub fn pick(fields: &Fields, query: &QueryMap, key: &str) -> Option<String> {
     fields
-        .get_str(key)
-        .map(|value| value.to_string())
+        .get_text(key)
         .or_else(|| query.get(key).map(|value| value.to_string()))
 }
 

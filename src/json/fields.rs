@@ -18,6 +18,21 @@ pub enum Scalar {
 }
 
 impl Scalar {
+    /// Rendu textuel : entier sans `.0`, booléen en `true`/`false`.
+    pub fn as_text(&self) -> Option<String> {
+        match self {
+            Scalar::Str(text) => Some(text.clone()),
+            // `160.0` formaté naïvement donnerait « 160.0 », que `parse::<u64>`
+            // refuse ; on ne garde donc la virgule que si elle porte une info.
+            Scalar::Num(value) if value.fract() == 0.0 && value.abs() < 9.0e15 => {
+                Some(format!("{}", *value as i64))
+            }
+            Scalar::Num(value) => Some(value.to_string()),
+            Scalar::Bool(flag) => Some(flag.to_string()),
+            Scalar::Null => None,
+        }
+    }
+
     pub fn as_str(&self) -> Option<&str> {
         match self {
             Scalar::Str(text) => Some(text),
@@ -90,6 +105,15 @@ impl Fields {
 
     pub fn get_str(&self, key: &str) -> Option<&str> {
         self.get(key).and_then(Scalar::as_str)
+    }
+
+    /// Forme **textuelle** d'un champ, quel que soit son type JSON.
+    ///
+    /// Un client a le droit d'écrire `{"pwm": 160}` ou `{"pwm": "160"}` : les
+    /// deux doivent aboutir à la même consigne. Se contenter de `get_str`
+    /// rejetait les nombres, c'est-à-dire le cas le plus courant.
+    pub fn get_text(&self, key: &str) -> Option<String> {
+        self.get(key).and_then(Scalar::as_text)
     }
 
     pub fn get_f64(&self, key: &str) -> Option<f64> {
