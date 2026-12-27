@@ -1,6 +1,5 @@
 //! Lecture du fichier TOML : emplacements, parsing, fallback intégré.
 use super::*;
-use crate::curve::builtin;
 use crate::util;
 use anyhow::{Context, Result};
 use serde::{Deserialize, Deserializer};

@@ -19,7 +19,8 @@ pub fn curve(state: &ApiState, name: &str) -> Result<Option<Json>> {
     Ok(curves.get(name).map(curve_object))
 }
 
-fn curves_object(curves: &std::collections::BTreeMap<String, Curve>) -> Json {
+/// Réutilisé par `config_dto` pour la section `curves` de `GET /config`.
+pub(super) fn curves_object(curves: &std::collections::BTreeMap<String, Curve>) -> Json {
     let mut fields = Vec::with_capacity(curves.len());
     for (name, curve) in curves {
         fields.push((name.clone(), curve_object(curve)));
