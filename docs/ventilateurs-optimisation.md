@@ -231,9 +231,9 @@ Le programme détecte désormais ce régime tout seul et le dit, au plus une foi
 toutes les dix minutes :
 
 ```
-WARN supervisor::actuator_loop: « cpu » : 5 changements de sens en 120 s à 52 °C —
-la bande de la courbe est plus étroite que l'inertie thermique ; voir `min_pwm`,
-`min_dwell_ms` et `anticipation_s`
+WARN supervisor::actuator_loop: « cpu » : 5 changements de sens en 120 s entre 48 et
+58 °C — la bande de la courbe est plus étroite que l'inertie thermique ; voir
+`min_pwm`, `min_dwell_ms` et `anticipation_s`
 ```
 
 ## 7. Protocole de validation (20 minutes, un changement à la fois)
