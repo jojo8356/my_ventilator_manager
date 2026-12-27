@@ -28,6 +28,8 @@ pub struct Runtime {
     /// Guetteur de yo-yo : la consigne change-t-elle de sens plus vite que
     /// l'inertie thermique ne peut répondre ?
     pub oscillation: OscillationWatch,
+    /// Mesure de l'amplitude du yo-yo, pour proposer une bande plus large.
+    pub swing: SwingWatch,
 }
 
 impl Runtime {
@@ -42,6 +44,7 @@ impl Runtime {
             consecutive_errors: 0,
             last_sample_ms: None,
             oscillation: OscillationWatch::new(),
+            swing: SwingWatch::new(),
         }
     }
 }

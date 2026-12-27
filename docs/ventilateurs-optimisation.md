@@ -254,6 +254,43 @@ min_pwm = 36        # le cran 1 en permanence : ronronnement stable plutôt que 
 anticipation_s = 0  # ou 1.0 si les pics de charge sont francs
 ```
 
+### Auto-réglage : mesurer l'amplitude au lieu de la deviner
+
+Tout le réglage ci-dessus se déduit d'une seule grandeur : **de combien la
+température voyage entre deux bascules**. Le programme la mesure lui-même.
+
+À chaque changement de sens de la consigne, il compare la température à celle de
+la bascule précédente et attribue l'écart à la frontière concernée. En fin
+d'exécution, chaque frontière vue au moins trois fois avec une amplitude
+supérieure à sa bande est proposée :
+
+```
+INFO supervisor::telemetry: « cpu » : cran 36 <> 73 mesuré à 8,2 °C sur 4 bascules
+— `down` proposé 50 °C (actuel 57 °C, montée à 60 °C)
+```
+
+Deux garde-fous, chacun appris à ses dépens :
+
+* une bascule survenue plus de 60 s après la précédente est attribuée à la
+  charge, pas au régulateur. C'est la mise en garde explicite d'Eurotherm pour
+  son « adaptive tune » — et c'est exactement le piège dans lequel une première
+  version de cette mesure est tombée ici : un profil de charge périodique
+  produisait cinq bascules dans *toutes* les variantes testées ;
+* la bande n'est **jamais rétrécie** : élargir retarde une descente, donc
+  refroidit ; l'inverse n'est pas vrai.
+
+Rien n'est appliqué automatiquement. Le programme mesure et propose, la
+configuration reste sous la main de l'utilisateur : un réglage écrit tout seul
+dans un fichier que personne ne relit est un réglage qu'on ne comprend plus.
+
+**Pourquoi pas d'apprentissage automatique ?** La littérature récente le fait :
+bandes mortes optimales calculées par programmation linéaire en nombres entiers,
+puis modèle prédictif entraîné à les imiter (voir §10). Cela suppose un modèle
+physique du bâtiment et des mois de relevés météo. Sur un portable, la charge
+varie au gré de l'utilisateur, et un modèle appris sur une semaine conclurait à
+des bandes qui n'ont plus de sens le mois suivant. La mesure directe, elle, se
+refait à chaque exécution — et tient en 140 lignes testables sans matériel.
+
 Le programme détecte ce régime tout seul et le dit, au plus une fois toutes les
 dix minutes :
 
@@ -344,6 +381,20 @@ température de repos tombe au milieu d'un palier, pas sur un seuil.
    réelle avec chevauchement des paliers pour éviter l'hystérésis, interface tpacpi
    vs hwmon.
    <https://kudashevs.com/posts/2026/07/thinkfan>
+5. **[auto-réglage]** Eurotherm *2416 TUNING* — « one-shot tune » et « adaptive
+   tune » (recalcul automatique quand une réponse oscillante est reconnue), avec
+   la mise en garde : à ne pas employer là où des perturbations externes
+   tromperaient l'algorithme.
+   <https://eurothermonline.com/blog/eurotherm-2416-tuning/>
+6. **[théorie]** Åström & Hägglund, *Automatic tuning of simple regulators with
+   specifications on phase and amplitude margins* (1984) ; Hang, Wang, *Relay
+   feedback auto-tuning of process controllers — a tutorial review*, Journal of
+   Process Control 12 (2002) — identification par oscillation entretenue.
+   <https://www.sciencedirect.com/science/article/abs/pii/0009250995003711>
+7. **[bande morte apprise]** *Supervised learning-driven dead band control of
+   occupant thermostats* (2025) — bandes optimales par MILP, puis apprentissage
+   supervisé pour les imiter en temps réel.
+   <https://www.sciencedirect.com/science/article/abs/pii/S2352467725004928>
 5. **[Intel]** ARK, *Intel Core i7-6600U* — Tjmax 100 °C, TDP 15 W / cTDP 25 W.
    <https://www.intel.com/content/www/us/en/products/sku/88192/intel-core-i76600u-processor-4m-cache-up-to-3-40-ghz/specifications.html>
 6. **[Notebookcheck]** *ThinkPad T560 review* — Turbo ≈19 W en pointe puis
