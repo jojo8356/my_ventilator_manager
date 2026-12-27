@@ -2,7 +2,7 @@
 use super::*;
 use crate::backend::{FanBackend, FanMode};
 use crate::controller::{self, Runtime};
-use anyhow::{bail, Result};
+use anyhow::{Context, Result, bail};
 use log::{debug, info, warn};
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};

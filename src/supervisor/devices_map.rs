@@ -2,7 +2,7 @@
 use super::*;
 use crate::config::Config;
 use crate::devices::DeviceSpec;
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 
 /// Associe chaque ventilateur de la configuration à un backend détecté.
 pub(crate) fn map_devices(config: &Config, specs: &[DeviceSpec]) -> Result<Vec<DeviceSpec>> {

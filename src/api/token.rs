@@ -11,7 +11,7 @@
 use std::fs;
 use std::path::Path;
 
-use anyhow::{bail, Result};
+use anyhow::{Context, Result, bail};
 use log::warn;
 
 /// Longueur minimale conseillée : 128 bits en hexadécimal (16 caractères) ou

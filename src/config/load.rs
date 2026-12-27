@@ -2,7 +2,7 @@
 use super::*;
 use crate::curve::builtin;
 use crate::util;
-use anyhow::Result;
+use anyhow::{Context, Result};
 use serde::{Deserialize, Deserializer};
 use std::path::{Path, PathBuf};
 

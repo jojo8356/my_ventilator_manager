@@ -1,6 +1,6 @@
 //! Courbe validée : structure immuable, recherche du palier cible.
 use super::*;
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 
 /// Courbe validée, immuable après construction.
 #[derive(Clone, Debug, PartialEq)]

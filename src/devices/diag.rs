@@ -2,7 +2,7 @@
 use super::*;
 use crate::backend::FanBackend;
 use crate::util;
-use anyhow::Result;
+use anyhow::{Context, Result};
 use std::path::Path;
 
 /// Résumé multi-lignes de l'environnement matériel (commande `list` / `check`).

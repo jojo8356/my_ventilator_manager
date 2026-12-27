@@ -4,7 +4,7 @@
 //! requête : une liste ordonnée de `(clé, scalaire)` avec des accesseurs qui
 //! convertissent (`get_u8`, `get_bool`, …) et retombent en `None` proprement.
 
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 
 use super::parse::Cursor;
 

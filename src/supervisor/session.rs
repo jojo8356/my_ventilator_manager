@@ -4,7 +4,7 @@ use crate::controller::Policy;
 use crate::devices::DeviceSpec;
 use crate::signals;
 use crate::util;
-use anyhow::Result;
+use anyhow::{Context, Result};
 use log::{error, info, warn};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;

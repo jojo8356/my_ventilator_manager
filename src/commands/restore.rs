@@ -2,7 +2,7 @@
 use super::*;
 use crate::cli::Cli;
 use crate::config::Config;
-use anyhow::Result;
+use anyhow::{Context, Result};
 use clap::{CommandFactory, Parser};
 use log::warn;
 

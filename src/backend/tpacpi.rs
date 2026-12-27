@@ -2,7 +2,7 @@
 use super::*;
 use crate::curve;
 use crate::util;
-use anyhow::Result;
+use anyhow::{Context, Result};
 use std::path::PathBuf;
 
 #[derive(Clone, Debug, Default)]

@@ -1,6 +1,6 @@
 //! `gen-config` : écrit une configuration commentée prête à l'emploi.
 use super::*;
-use anyhow::{bail, Result};
+use anyhow::{Context, Result, bail};
 use clap::{CommandFactory, Parser};
 use std::path::PathBuf;
 

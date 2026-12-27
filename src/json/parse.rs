@@ -4,7 +4,7 @@
 //! commandes (`mode`, `pwm`, `ttl_s`, …) et cela évite d'écrire un analyseur
 //! JSON complet. Un objet imbriqué est refusé avec un message explicite.
 
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 
 use super::fields::Scalar;
 

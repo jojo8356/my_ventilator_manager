@@ -4,7 +4,7 @@ use crate::curve::{thinkpad_level_to_pwm, PWM_PER_LEVEL};
 use crate::devices::DeviceSpec;
 use crate::sensors::SensorSet;
 use crate::supervisor::Restorer;
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 use log::{info, warn};
 use std::time::Duration;
 

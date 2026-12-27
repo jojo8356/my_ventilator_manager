@@ -1,7 +1,7 @@
 //! `calibrate` : mesure consigne → régime.
 use super::*;
 use crate::cli::Cli;
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 use clap::{CommandFactory, Parser};
 use std::time::Duration;
 

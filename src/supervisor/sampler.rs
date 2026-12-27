@@ -3,7 +3,7 @@ use super::*;
 use crate::mock;
 use crate::sensors::{CpuLoadSampler, SensorSet};
 use crate::util;
-use anyhow::Result;
+use anyhow::{Context, Result};
 use std::sync::Arc;
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
