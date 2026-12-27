@@ -20,9 +20,17 @@ pub fn run(plan: Plan, options: RunOptions) -> Result<()> {
 
     log_startup(&plan);
 
+    // `--dry-run` promet de n'écrire nulle part : ni watchdog, ni remise au BIOS.
+    if plan.dry_run {
+        info!(
+            "[dry-run] aucune écriture matérielle : watchdog non armé, \
+             rien à rendre au BIOS"
+        );
+    }
+
     // Watchdog matériel : s'il est armé, même un `kill -9` rend la main à l'EC.
-    if options.arm_watchdog_s > 0 {
-        for note in arm_watchdog(&plan.specs, options.arm_watchdog_s) {
+    if let Some(seconds) = watchdog_seconds(&plan, options.arm_watchdog_s) {
+        for note in arm_watchdog(&plan.specs, seconds) {
             info!("{note}");
         }
     }
@@ -34,7 +42,7 @@ pub fn run(plan: Plan, options: RunOptions) -> Result<()> {
             .collect::<Vec<_>>(),
     );
     let dry_run = Arc::new(AtomicBool::new(plan.dry_run));
-    let restorer = Restorer::new(plan.specs.clone(), plan.config.general.restore_on_exit);
+    let restorer = Restorer::new(plan.specs.clone(), restore_on_exit(&plan));
     let sampler = spawn_sampler(
         plan.sensors.clone(),
         shared.clone(),
@@ -145,4 +153,25 @@ pub fn run(plan: Plan, options: RunOptions) -> Result<()> {
     drop(restorer);
 
     result
+}
+
+/// Secondes de watchdog à armer, ou `None` si l'on ne doit pas y toucher.
+///
+/// `--dry-run` promet de n'écrire nulle part : armer le watchdog est une
+/// écriture (dans `/proc/acpi/ibm/watchdog`), donc le mode le plus sûr ne doit
+/// pas modifier l'état de l'EC.
+pub(crate) fn watchdog_seconds(plan: &Plan, requested: u32) -> Option<u32> {
+    if plan.dry_run || requested == 0 {
+        None
+    } else {
+        Some(requested)
+    }
+}
+
+/// La sortie doit-elle rendre les ventilateurs au BIOS/EC ?
+///
+/// Jamais en `--dry-run` : ce mode n'écrit rien, il n'y a donc rien à défaire,
+/// et rendre la main « pour de vrai » contredirait la promesse.
+pub(crate) fn restore_on_exit(plan: &Plan) -> bool {
+    plan.config.general.restore_on_exit && !plan.dry_run
 }

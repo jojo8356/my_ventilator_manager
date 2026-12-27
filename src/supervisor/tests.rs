@@ -86,3 +86,15 @@ fn profile_override_is_applied() {
     .expect("plan");
     assert_eq!(plan.policies[0].curve.name, "performance");
 }
+
+/// `--dry-run` promet de n'écrire nulle part : ni watchdog, ni remise au BIOS.
+#[test]
+fn dry_run_n_arme_ni_watchdog_ni_restore() {
+    let dry = simulate_plan(true);
+    assert_eq!(watchdog_seconds(&dry, 120), None);
+    assert!(!restore_on_exit(&dry), "un dry-run ne doit rien écrire");
+
+    let live = simulate_plan(false);
+    assert_eq!(watchdog_seconds(&live, 120), Some(120));
+    assert!(restore_on_exit(&live));
+}

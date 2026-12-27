@@ -86,6 +86,11 @@ sudo ventilator-manager run --once
 sudo ventilator-manager monitor --no-clear
 ```
 
+En `--dry-run`, le programme ne fait que lire les capteurs : le watchdog matériel
+n'est **pas** armé et rien n'est rendu au BIOS à la sortie. Le mode est donc
+réellement inerte — c'est ce qui en fait le premier essai sûr sur une machine en
+production.
+
 ## 6. Service systemd
 
 ```bash

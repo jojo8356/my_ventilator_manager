@@ -185,6 +185,10 @@ curl -s -X POST localhost:7654/dry-run -d '{"enabled":true}'
 Pratique pour tester une courbe sur une machine en production : les consignes
 sont calculées et journalisées, mais rien n'est écrit dans `/sys` ni `/proc`.
 
+Ce basculement arrête les **consignes** ; le watchdog matériel, lui, a été armé
+au démarrage (quand le démon n'a pas été lancé avec `--dry-run`) et reste armé
+jusqu'à l'arrêt — `POST /stop` le désarme et rend la main au BIOS.
+
 ### `POST /restore` — rendre la main au BIOS/EC
 
 ```bash
