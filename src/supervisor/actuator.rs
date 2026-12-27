@@ -23,7 +23,8 @@ pub(crate) struct ActuatorContext {
     specs: Arc<Vec<DeviceSpec>>,
     tel: Arc<Vec<FanTel>>,
     shared: Shared,
-    dry_run: bool,
+    /// `--dry-run`, basculable à chaud par `POST /dry-run`.
+    dry_run: Arc<AtomicBool>,
     refresh: Duration,
 }
 

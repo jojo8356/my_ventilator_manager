@@ -6,7 +6,9 @@ ConditionPathExists=/proc/acpi/ibm/fan
 
 [Service]
 Type=simple
-ExecStart=/usr/local/bin/ventilator-manager run --config /etc/ventilator-manager/config.toml
+# --listen : API HTTP/JSON locale (127.0.0.1 uniquement) ; pour écouter ailleurs,
+# ajoutez --api-token (ou Environment=VM_API_TOKEN=… dans un drop-in 0600).
+ExecStart=/usr/local/bin/ventilator-manager run --config /etc/ventilator-manager/config.toml --listen 127.0.0.1:7654
 ExecStop=/usr/local/bin/ventilator-manager restore --config /etc/ventilator-manager/config.toml
 Restart=on-failure
 RestartSec=5
@@ -27,7 +29,9 @@ ProtectSystem=strict
 ProtectKernelTunables=no
 ProtectControlGroups=yes
 ReadWritePaths=/sys/class/hwmon /sys/devices/platform/thinkpad_hwmon /proc/acpi/ibm
-RestrictAddressFamilies=AF_UNIX
+# AF_INET/AF_INET6 : nécessaires à l'API locale (--listen 127.0.0.1:7654).
+# Retirez-les si vous n'utilisez pas l'API.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 
 [Install]
 WantedBy=multi-user.target

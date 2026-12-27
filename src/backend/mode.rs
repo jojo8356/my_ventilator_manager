@@ -31,6 +31,18 @@ impl FanMode {
         }
     }
 
+    /// Nom stable, ASCII, sans accent — destiné à l'API (`GET /status`) et aux
+    /// logs machine-lisibles, contrairement à [`FanMode::label`] qui est destiné
+    /// à l'affichage humain.
+    pub fn name(&self) -> &'static str {
+        match self {
+            FanMode::Auto => "auto",
+            FanMode::Manual => "manual",
+            FanMode::FullSpeed => "full-speed",
+            FanMode::Unknown => "unknown",
+        }
+    }
+
     pub fn code(&self) -> u8 {
         match self {
             FanMode::Auto => 0,

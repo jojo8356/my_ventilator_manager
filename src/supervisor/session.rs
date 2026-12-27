@@ -28,6 +28,8 @@ pub(crate) struct Session {
     pub refresh: Duration,
     pub stale: Duration,
     pub start: Instant,
+    /// Drapeau `--dry-run`, partagé avec l'API (`POST /dry-run`).
+    pub dry_run: Arc<AtomicBool>,
     restarts: Vec<u32>,
 }
 
@@ -40,6 +42,7 @@ impl Session {
         refresh: Duration,
         stale: Duration,
         start: Instant,
+        dry_run: Arc<AtomicBool>,
     ) -> Self {
         let policies = Arc::new(plan.policies.clone());
         let specs = Arc::new(plan.specs.clone());
@@ -54,6 +57,7 @@ impl Session {
             refresh,
             stale,
             start,
+            dry_run,
             restarts,
         }
     }
@@ -66,7 +70,7 @@ impl Session {
             specs: self.specs.clone(),
             tel: self.tel.clone(),
             shared: self.shared.clone(),
-            dry_run: self.plan.dry_run,
+            dry_run: self.dry_run.clone(),
             refresh: self.refresh,
         }
     }

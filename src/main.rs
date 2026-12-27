@@ -6,6 +6,9 @@
 //! | module | rôle |
 //! |---|---|
 //! | [`cli`] | définition des arguments (clap) |
+//! | [`api`] | API interne HTTP/JSON (pilotage et lecture sans Rust) |
+//! | [`json`] | encodage/décodage JSON minimal (logs, API) |
+//! | [`logging`] | journal texte ou JSON, tampon circulaire pour `GET /logs` |
 //! | [`commands`] | implémentation des sous-commandes |
 //! | [`config`] | lecture/validation du TOML, courbes, profils |
 //! | [`sensors`] | découverte et lecture des capteurs de température |
@@ -27,6 +30,7 @@
 // extensions futures) sans être tous utilisés par le binaire.
 #![allow(dead_code)]
 
+mod api;
 mod backend;
 mod calibrate;
 mod cli;
@@ -35,6 +39,8 @@ mod config;
 mod controller;
 mod curve;
 mod devices;
+mod json;
+mod logging;
 mod mock;
 mod monitor;
 mod sensors;
@@ -70,18 +76,7 @@ fn main() -> std::process::ExitCode {
 }
 
 fn init_logging(cli: &Cli) {
-    let default_level = if cli.quiet {
-        "error"
-    } else {
-        match cli.verbose {
-            0 => "info",
-            1 => "debug",
-            _ => "trace",
-        }
-    };
-    // RUST_LOG reste prioritaire : pratique pour cibler un module.
-    let env = env_logger::Env::default().default_filter_or(default_level);
-    env_logger::Builder::from_env(env).init();
+    logging::init(cli.log_format, cli.quiet, cli.verbose);
 }
 
 /// Rend visible pour les tests l'inventaire de détection sans toucher au matériel.

@@ -24,12 +24,45 @@ Debian 13, un ventilateur piloté par l'EC), mais tout matériel exposant
 | Tolérance aux pannes | redémarrage avec backoff exponentiel, quarantaine (retour BIOS) après N échecs |
 | Sécurité | watchdog matériel `thinkpad_acpi` (≤ 120 s), remise en `auto` sur sortie/erreur/signal |
 | Outils | `list`, `monitor`, `check`, `calibrate`, `restore`, `gen-config`, `completions` |
+| API interne | HTTP/1.1 + JSON sur `127.0.0.1` (`--listen`) : état, capteurs, courbes, journal, consigne manuelle temporaire — utilisable en `curl`, Python, Go, Node… |
+| Journal | `--log-format text` (lisible) ou `json` (une ligne = un objet), tampon circulaire exposé par `GET /logs` |
 | Sans matériel | `--simulate` (modèle thermique) et `--dry-run` (journalise les consignes) |
 
 Côté Rust : `clap` (arguments, sous-commandes, complétions), `log` + `env_logger`
 (journalisation), `serde` + `toml` (configuration), `anyhow` (erreurs
 contextualisées). Aucun `async`, aucun `unsafe` hors des deux appels libc minimaux
-(`geteuid`, `signal`).
+(`geteuid`, `signal`) ; l'API et le JSON sont écrits à la main, sans nouvelle
+dépendance.
+
+---
+
+## API interne (pilotage sans Rust)
+
+Le démon peut exposer une petite API HTTP/JSON : elle évite d'écrire du Rust
+pour lire l'état ou agir depuis un script, un widget de barre de statut, Grafana
+ou Home Assistant.
+
+```bash
+sudo ventilator-manager run --listen 127.0.0.1:7654            # loopback, sans jeton
+curl -s localhost:7654/status | jq '.fan[0] | {temp_c, pwm, rpm, reason}'
+curl -s -X POST localhost:7654/mode -d '{"mode":"manual","pwm":160,"ttl_s":60}'
+curl -s -X POST localhost:7654/mode -d 'mode=auto'            # formulaire accepté aussi
+curl -s 'localhost:7654/logs?limit=20&level=warn' | jq -r '.lines[].msg'
+```
+
+Écouter ailleurs que sur la boucle locale exige un jeton (sinon le démon refuse
+de démarrer) : `--listen 0.0.0.0:7654 --api-token "$(head -c24 /dev/urandom | base64)"`,
+puis `curl -H "X-Api-Token: …"`. Détail des routes : [`docs/api.md`](docs/api.md).
+
+## Journal en JSON
+
+```bash
+sudo ventilator-manager run --log-format json 2>&1 | jq -r 'select(.level=="warn") | .msg'
+RUST_LOG=debug ventilator-manager monitor --log-format json | loki-push   # une ligne = un objet
+```
+
+Chaque ligne contient `ts` (ISO-8601 UTC), `level`, `target` (module), `msg` et
+`uptime_ms` ; le format `text` reste le défaut.
 
 ---
 

@@ -26,6 +26,8 @@ pub enum Reason {
     Clamp,
     /// Montée préventive liée à la charge CPU.
     Anticipation,
+    /// Consigne imposée de l'extérieur (`POST /mode` sur l'API interne).
+    Manual,
 }
 
 impl Reason {
@@ -41,6 +43,7 @@ impl Reason {
             Reason::RpmGuard => 6,
             Reason::Clamp => 7,
             Reason::Anticipation => 8,
+            Reason::Manual => 9,
         }
     }
 
@@ -55,6 +58,7 @@ impl Reason {
             Reason::RpmGuard => "tachy-muet",
             Reason::Clamp => "borné",
             Reason::Anticipation => "anticipation",
+            Reason::Manual => "manuel",
         }
     }
 }
@@ -70,6 +74,7 @@ pub fn reason_from_code(code: u8) -> Reason {
         6 => Reason::RpmGuard,
         7 => Reason::Clamp,
         8 => Reason::Anticipation,
+        9 => Reason::Manual,
         _ => Reason::Steady,
     }
 }

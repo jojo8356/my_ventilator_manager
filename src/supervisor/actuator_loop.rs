@@ -78,7 +78,21 @@ fn actuator_main(context: &ActuatorContext) -> Result<()> {
                 }
             };
 
-            let target = controller::evaluate(policy, runtime, raw, now_ms, sample.load, rpm);
+            // La courbe est toujours évaluée, même quand l'API impose une
+            // consigne : le lissage, l'hystérésis et les temps de résidence
+            // restent ainsi à jour, et la reprise est propre à l'expiration.
+            let mut target = controller::evaluate(policy, runtime, raw, now_ms, sample.load, rpm);
+
+            // Consigne imposée par l'API (`POST /mode`) : elle remplace la
+            // consigne calculée — c'est le but — mais jamais au-delà du seuil de
+            // panique, où la sécurité reprend la main.
+            if let Some(command) = manual_for(&context.shared, fan) {
+                if raw < policy.panic_c {
+                    target.pwm = command.pwm;
+                    target.index = usize::from(crate::curve::pwm_to_thinkpad_level(command.pwm));
+                    target.reason = controller::Reason::Manual;
+                }
+            }
             publish(&context.tel[fan], &target, rpm);
 
             let changed = runtime.last_written_pwm != Some(target.pwm);
@@ -87,7 +101,7 @@ fn actuator_main(context: &ActuatorContext) -> Result<()> {
                 continue;
             }
 
-            if context.dry_run {
+            if context.dry_run.load(Ordering::Relaxed) {
                 info!(
                     "[dry-run] « {} » → PWM {} (niveau {}, {:.1} °C, {})",
                     policy.fan_name,
@@ -141,7 +155,7 @@ fn actuator_main(context: &ActuatorContext) -> Result<()> {
             for (slot, &fan) in context.group.fans.iter().enumerate() {
                 let mode = backends[slot].read_mode().unwrap_or(FanMode::Unknown);
                 context.tel[fan].mode.store(mode.code(), Ordering::Relaxed);
-                if !context.dry_run && mode == FanMode::Auto {
+                if !context.dry_run.load(Ordering::Relaxed) && mode == FanMode::Auto {
                     // Le BIOS/EC a repris la main : cela arrive après une reprise
                     // de veille (le module réinitialise le ventilateur). On
                     // invalide le cache de consigne pour réécrire au cycle suivant.

@@ -16,6 +16,7 @@ use crate::sensors::{CpuLoadSampler, SensorSet};
 use crate::signals;
 use crate::util;
 use crate::mock;
+use crate::api::{serve, ApiConfig, ApiState};
 
 /// Lance la régulation jusqu'à l'arrêt demandé (durée, `--once`, signal).
 pub fn run(plan: Plan, options: RunOptions) -> Result<()> {
@@ -35,16 +36,50 @@ pub fn run(plan: Plan, options: RunOptions) -> Result<()> {
         }
     }
 
-    let shared = new_shared();
+    let shared = new_shared(plan.policies.len());
     let tel: Arc<Vec<FanTel>> = Arc::new(
         (0..plan.policies.len())
             .map(|_| FanTel::new())
             .collect::<Vec<_>>(),
     );
+    let dry_run = Arc::new(AtomicBool::new(plan.dry_run));
     let restorer = Restorer::new(plan.specs.clone(), plan.config.general.restore_on_exit);
     let sampler = spawn_sampler(plan.sensors.clone(), shared.clone(), interval, plan.simulate)?;
 
-    let mut session = Session::new(plan, options, shared, tel, refresh, stale, start);
+    let mut session = Session::new(
+        plan,
+        options,
+        shared,
+        tel,
+        refresh,
+        stale,
+        start,
+        dry_run,
+    );
+    // --- API interne HTTP/JSON (facultative) -----------------------------
+    // Elle expose la même télémétrie et le même état partagé que les threads :
+    // aucun second chemin de décision, donc rien à synchroniser de plus.
+    //
+    // Elle démarre *avant* les actionneurs : une adresse invalide ou un jeton
+    // manquant doit faire échouer le lancement sans qu'aucun ventilateur ait été
+    // mis en mode manuel (le `Restorer` rendrait la main, mais autant ne pas y
+    // toucher du tout).
+    let api = match session.options.listen {
+        Some(addr) => {
+            let state = Arc::new(ApiState::from_plan(
+                session.shared.clone(),
+                session.tel.clone(),
+                &session.plan,
+                session.dry_run.clone(),
+                session.start,
+                session.options.api_token.clone(),
+            ));
+            let config = ApiConfig::new(addr, session.options.api_token.clone());
+            Some(serve(state, config)?)
+        }
+        None => None,
+    };
+
     let mut handles = session.spawn_all()?;
     let mut last_stats = Instant::now();
     let mut watchdog_reported = false;
@@ -117,6 +152,10 @@ pub fn run(plan: Plan, options: RunOptions) -> Result<()> {
         let _ = handle.join();
     }
     let _ = sampler.join();
+    if let Some(api) = api {
+        let _ = api.join();
+        info!("API interne : arrêtée");
+    }
     drop(restorer);
 
     result

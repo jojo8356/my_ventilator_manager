@@ -32,6 +32,11 @@ pub fn install() {
     }
 }
 
+/// Demande un arrêt propre (utilisé par l'API, `POST /stop`).
+pub fn request_stop() {
+    STOP.store(true, Ordering::SeqCst);
+}
+
 /// Vrai si un signal d'arrêt a été reçu.
 pub fn stop_requested() -> bool {
     STOP.load(Ordering::SeqCst)

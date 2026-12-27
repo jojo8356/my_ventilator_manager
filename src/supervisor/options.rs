@@ -2,6 +2,7 @@
 #![allow(unused_imports)]
 
 use super::*;
+use std::net::SocketAddr;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU32, AtomicU64, AtomicU8, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread::JoinHandle;
@@ -27,6 +28,10 @@ pub struct RunOptions {
     pub arm_watchdog_s: u32,
     pub max_restarts: u32,
     pub restart_backoff: Duration,
+    /// Adresse d'écoute de l'API interne (`--listen`) ; `None` = pas d'API.
+    pub listen: Option<SocketAddr>,
+    /// Jeton exigé par l'API (`--api-token`), obligatoire hors loopback.
+    pub api_token: Option<String>,
 }
 
 impl Default for RunOptions {
@@ -39,6 +44,8 @@ impl Default for RunOptions {
             arm_watchdog_s: 120,
             max_restarts: 5,
             restart_backoff: Duration::from_millis(750),
+            listen: None,
+            api_token: None,
         }
     }
 }

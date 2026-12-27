@@ -2,6 +2,7 @@
 #![allow(unused_imports)]
 
 use super::*;
+use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
@@ -34,6 +35,11 @@ fn cmd_run(
              seront probablement refusées (utilisez sudo, ou --dry-run pour tester)"
         );
     }
+
+    let listen = match cli.listen.as_deref() {
+        Some(text) => Some(parse_listen(text)?),
+        None => None,
+    };
 
     let sensors = Arc::new(discover_sensors(cli));
     if sensors.is_empty() {
@@ -74,10 +80,23 @@ fn cmd_run(
         },
         max_restarts: max_restarts.unwrap_or(general.max_restarts),
         restart_backoff: Duration::from_millis(general.restart_backoff_ms),
+        listen,
+        api_token: cli.api_token.clone(),
     };
 
     supervisor::run(plan, options)?;
     Ok(std::process::ExitCode::SUCCESS)
+}
+
+/// `--listen` : `127.0.0.1:7654`, `[::1]:7654`, ou un simple numéro de port.
+fn parse_listen(text: &str) -> Result<SocketAddr> {
+    if let Ok(addr) = text.parse::<SocketAddr>() {
+        return Ok(addr);
+    }
+    if let Ok(port) = text.parse::<u16>() {
+        return Ok(SocketAddr::from(([127, 0, 0, 1], port)));
+    }
+    bail!("adresse d'écoute invalide « {text} » (attendu : 127.0.0.1:7654, [::1]:7654 ou 7654)")
 }
 
 // ---------------------------------------------------------------------------

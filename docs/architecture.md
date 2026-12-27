@@ -39,31 +39,53 @@
 ## 2. Modules
 
 Un **dossier par module**, des fichiers de moins de 200 lignes (le plus gros du
-dépôt : `monitor.rs`, 178 lignes), regroupés par proximité fonctionnelle. Chaque
-dossier ré-exporte son API depuis son `mod.rs` (`pub use`), donc les chemins
+dépôt : `api/commands.rs`, 199 lignes), regroupés par proximité fonctionnelle. Chaque dossier
+ré-exporte son API depuis son `mod.rs` (`pub use`), donc les chemins
 `crate::curve::advance`, `crate::backend::FanBackend`, etc. sont inchangés.
 
 | Module | Fichiers (lignes) | Responsabilité | E/S ? |
 |---|---|---|---|
-| `src/main.rs` (119) | — | point d'entrée, journalisation, code de sortie | démarrage |
-| `src/commands/` | `mod` 34, `calibrate` 40, `check` 118, `common` 34, `dispatch` 54, `gen_config` 38, `list` 71, `monitor` 41, `restore` 43, `run` 85 | une sous-commande par fichier | oui |
-| `src/cli.rs` (152) | — | définition clap (globales + sous-commandes) | non |
+| `src/main.rs` (114) | — | point d'entrée, journalisation, code de sortie | démarrage |
+| `src/commands/` | `mod` 34, `calibrate` 40, `check` 118, `common` 34, `dispatch` 54, `gen_config` 38, `list` 71, `monitor` 41, `restore` 43, `run` 104 | une sous-commande par fichier (dispatch, list, check, run…) | oui |
+| `src/cli.rs` (177) | — | définition clap (globales + sous-commandes) | non |
 | `src/config/` | `mod` 37, `curves` 68, `fan` 90, `load` 54, `model` 39, `tests` 114, `types` 101, `validate` 84 | TOML, validation, courbes, profils | lecture fichier |
 | `src/curve/` | `mod` 31, `advance` 101, `builtin` 49, `level` 34, `shape` 92, `tests` 106 | courbes, hystérésis, pentes, cran ↔ PWM | non |
-| `src/controller/` | `mod` 32, `evaluate` 120, `fusion` 32, `policy` 77, `reason` 75, `runtime` 46, `tests` 161, `tracker` 64 | fusion, lissage, anticipation, garde-fous | non |
+| `src/controller/` | `mod` 32, `evaluate` 120, `fusion` 32, `policy` 77, `reason` 80, `runtime` 46, `tests` 161, `tracker` 64 | fusion, lissage, anticipation, garde-fous | non |
 | `src/sensors/` | `mod` 28, `basic` 22, `cpu` 57, `discover` 142, `load` 17, `select` 69, `sensor` 49, `tests` 50 | découverte `hwmon`/`thermal`, motifs, charge CPU | oui |
 | `src/devices/` | `mod` 34, `detect` 73, `detect_fans` 88, `diag` 81, `spec` 65, `tests` 30 | détection, `DeviceSpec` réouvrable, diagnostic | oui |
 | `src/backend/` | `mod` 35, `fan_trait` 45, `hwmon` 88, `hwmon_fan` 108, `mock` 82, `mode` 66, `tests` 37, `tpacpi` 124 | `FanBackend` : tpacpi, hwmon, mock | oui |
-| `src/supervisor/` | `mod` 63, `actuator` 83, `actuator_loop` 162, `devices_map` 67, `health` 63, `options` 44, `plan` 125, `restorer` 68, `run` 123, `sampler` 106, `session` 147, `shared` 59, `startup` 49, `telemetry` 103, `tests` 103 | threads, supervision, `Restorer`, télémétrie | oui |
+| `src/supervisor/` | `mod` 63, `actuator` 84, `actuator_loop` 174, `devices_map` 67, `health` 63, `options` 51, `plan` 125, `restorer` 68, `run` 157, `sampler` 106, `session` 151, `shared` 114, `startup` 49, `telemetry` 103, `tests` 103 | threads, supervision, `Restorer`, télémétrie, consigne manuelle | oui |
+| `src/api/` | `mod` 48, `command_tests` 87, `commands` 199, `config_dto` 185, `dto` 148, `http` 165, `meta` 73, `response` 91, `routes` 124, `server` 124, `state` 173, `tests` 128 | API interne HTTP/JSON : lecture, commandes, autorisation | socket locale |
+| `src/json/` | `mod` 29, `convert` 47, `fields` 150, `form` 72, `parse` 170, `tests` 78, `value` 167 | JSON maison : encodage (logs, API) et analyse des corps | non |
+| `src/logging/` | `mod` 74, `buffer` 89, `format` 126, `tests` 74 | journal texte/JSON + tampon circulaire pour `GET /logs` | stderr |
 | `src/monitor.rs` (178) | — | affichage temps réel (lecture seule) | oui |
 | `src/calibrate/` | `mod` 24, `run` 151, `suggest` 62, `tests` 31 | balayage consigne → régime, courbe proposée | oui |
 | `src/mock.rs` (177) | — | modèle thermique simulé | non |
-| `src/signals.rs` (43) | — | SIGINT/SIGTERM → `AtomicBool` | oui |
+| `src/signals.rs` (48) | — | SIGINT/SIGTERM/API → `AtomicBool` | oui |
 | `src/util.rs` (156) | — | sysfs/procfs, verrous, conversions | oui |
 
-Total `src/` : 6013 lignes, 79 fichiers, **aucun au-dessus de 199 lignes**.
-Les 5 modules restés d'un seul tenant (`cli`, `monitor`, `mock`, `signals`,
-`util`) font déjà moins de 180 lignes : les découper n'apporterait rien.
+Total `src/` : 8796 lignes, 102 fichiers, **aucun au-dessus de 199 lignes**.
+
+### 2.1 API interne (facultative)
+
+`src/api/` embarque un serveur HTTP/1.1 + JSON écrit à la main (aucune
+dépendance nouvelle), activé par `run --listen`. Il expose l'état, les capteurs,
+les courbes, le plan et le journal (`GET`), et permet une consigne manuelle
+temporaire, la bascule `--dry-run`, la remise au BIOS et l'arrêt (`POST`).
+L'API partage les `Arc` du superviseur : **aucun second chemin de décision**,
+donc rien à synchroniser de plus. Un jeton est obligatoire dès que l'écoute sort
+du loopback (sinon le démon refuse de démarrer). Référence complète :
+[`api.md`](api.md).
+
+### 2.2 Journal
+
+`src/logging/` remplace la mise en forme d'`env_logger` (le filtrage `-q`/`-v`/
+`RUST_LOG` reste le sien) : `--log-format text` (défaut) ou `json` (une ligne =
+un objet `{ts, level, target, msg, uptime_ms}`). Chaque ligne qui passe le filtre
+est aussi recopiée dans un tampon circulaire de 2 000 entrées servi par
+`GET /logs` — de quoi lire les logs depuis un autre programme sans toucher à
+systemd. `src/json/` fournit l'encodeur partagé (logs + API) et l'analyseur des
+corps de requête (objet plat ou formulaire).
 
 Règle de dépendance : `curve` et `controller` **n'importent ni `backend` ni
 `util`**. La logique de décision est donc testable sans matériel, et le

@@ -45,7 +45,7 @@ mod telemetry;
 pub use options::RunOptions;
 pub use plan::{Group, Plan};
 pub use run::run;
-pub(crate) use shared::{new_shared, Sample, Shared, SharedState};
+pub(crate) use shared::{manual_for, new_shared, set_manual, Manual, Sample, Shared, SharedState};
 pub use telemetry::FanTel;
 
 pub(crate) use actuator::{spawn_actuator, ActuatorContext};
