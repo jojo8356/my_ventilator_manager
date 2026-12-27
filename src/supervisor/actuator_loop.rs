@@ -85,6 +85,15 @@ pub(crate) fn actuator_main(context: &ActuatorContext) -> Result<()> {
             }
             publish(&context.tel[fan], &target, rpm);
 
+            if let Some(osc) = runtime.oscillation.observe(target.pwm, now_ms) {
+                warn!(
+                    "« {} » : {} changements de sens en {} s à {:.0} °C — la bande de la \
+                     courbe est plus étroite que l'inertie thermique ; voir `min_pwm`, \
+                     `min_dwell_ms` et `anticipation_s`",
+                    policy.fan_name, osc.reversals, osc.window_s, target.temp_effective
+                );
+            }
+
             let changed = runtime.last_written_pwm != Some(target.pwm);
             let due = last_refresh.elapsed() >= context.refresh;
             if !changed && !due {

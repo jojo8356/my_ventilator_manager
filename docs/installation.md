@@ -177,7 +177,7 @@ sudo rm /etc/modprobe.d/thinkpad_acpi.conf   # facultatif : garde le contrôle m
 | `aucun attribut pwmN trouvé` | pilote absent | charger `thinkpad_acpi`/`coretemp`, sinon `--simulate` |
 | `capteur … sans correspondance` | motif de `sensors` erroné | `ventilator-manager list` pour voir les identifiants exacts |
 | le ventilateur revient en `auto` toutes les 2 min | watchdog du noyau non nourri (`refresh_ms` > 120 s) | garder `refresh_ms ≤ 60000` |
-| oscillation audible | seuils trop rapprochés ou pente trop forte | augmenter `min_dwell_ms`, `max_step_up = 36`, décaler les seuils (cf. doc optimisation §7) |
+| oscillation audible | seuils trop rapprochés ou pente trop forte | le programme avertit lui-même (`changements de sens en … s`) : poser `min_pwm = 36`, augmenter `min_dwell_ms`, baisser `anticipation_s` (cf. doc optimisation §6) |
 | température qui monte malgré 100 % | poussière, pâte thermique, limite de puissance | entretien matériel ; la courbe n'y peut rien |
 | `tachymètre 0 tr/min` alors que le ventilateur tourne | capteur EC indisponible (`fan2_input` d'un modèle sans 2ᵉ ventilateur) | ignoré par le programme si la valeur est absente ; sinon `rpm_guard = false` |
 

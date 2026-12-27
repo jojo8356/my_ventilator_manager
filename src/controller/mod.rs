@@ -12,10 +12,11 @@
 //!
 //! Découpage : `reason` (explications), `policy` (politique par ventilateur),
 //! `tracker` (lissage/anticipation), `fusion` (capteurs), `runtime` (état),
-//! `evaluate` (le cycle complet).
+//! `evaluate` (le cycle complet), `oscillation` (constat du yo-yo).
 
 mod evaluate;
 mod fusion;
+mod oscillation;
 mod policy;
 mod reason;
 mod runtime;
@@ -23,10 +24,13 @@ mod tracker;
 
 pub use evaluate::evaluate;
 pub use fusion::{fuse, TEMP_MAX_VALID, TEMP_MIN_VALID};
+pub use oscillation::{Oscillation, OscillationWatch};
 pub use policy::Policy;
 pub use reason::{reason_from_code, Reason};
 pub use runtime::{Runtime, Target};
 pub use tracker::TempTracker;
 
+#[cfg(test)]
+mod oscillation_tests;
 #[cfg(test)]
 mod tests;
