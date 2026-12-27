@@ -47,3 +47,22 @@ fn missing_sensor_reads_none() {
     let set = SensorSet::from_list(vec![fake("x:temp1", "x", "")]);
     assert_eq!(set.read_all(), vec![None]);
 }
+
+/// Garde-fou : les capteurs simulés doivent satisfaire les motifs de la
+/// configuration embarquée, sinon `--simulate` retombe sur la sélection par
+/// défaut et affiche des avertissements qui ressemblent à une erreur de config.
+#[test]
+fn les_capteurs_simules_resolvent_les_motifs_de_la_configuration() {
+    let config = crate::config::Config::builtin().expect("configuration embarquée");
+    let resolved = config.resolve().expect("résolution de la configuration");
+    let set = SensorSet::mock();
+    for fan in &resolved {
+        let (indices, missing) = set.resolve(&fan.cfg.sensors);
+        assert!(
+            missing.is_empty(),
+            "fan « {} » : motif(s) sans correspondance : {missing:?}",
+            fan.cfg.name
+        );
+        assert!(!indices.is_empty(), "fan « {} » : aucun capteur", fan.cfg.name);
+    }
+}

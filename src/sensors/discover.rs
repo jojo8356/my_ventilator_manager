@@ -106,25 +106,22 @@ impl SensorSet {
         Self { sensors }
     }
 
-    /// Ensemble simulé : deux capteurs (`mock:cpu`, `mock:carte`) branchés sur
-    /// le modèle thermique de `crate::mock`.
+    /// Ensemble simulé, calqué sur la configuration embarquée : `coretemp:temp1`,
+    /// `thinkpad:temp1` et `acpitz:temp1`, branchés sur le modèle thermique de
+    /// `crate::mock`.
+    ///
+    /// Les identifiants sont ceux du **matériel réel** à dessein : `--simulate`
+    /// exerce ainsi réellement la résolution des motifs de capteur de la
+    /// configuration. Avec des noms inventés, chaque motif finissait sans
+    /// correspondance et le programme retombait sur la sélection par défaut en
+    /// le signalant à l'utilisateur, ce qui ressemblait à une erreur de
+    /// configuration alors que la simulation était en cause.
     pub fn mock() -> Self {
         Self {
             sensors: vec![
-                TempSensor {
-                    id: "mock:cpu".to_string(),
-                    chip: "mock".to_string(),
-                    label: "Package id 0 (simulé)".to_string(),
-                    path: PathBuf::new(),
-                    mock: Some(MockKind::Cpu),
-                },
-                TempSensor {
-                    id: "mock:carte".to_string(),
-                    chip: "mock".to_string(),
-                    label: "Carte mère (simulé)".to_string(),
-                    path: PathBuf::new(),
-                    mock: Some(MockKind::Board),
-                },
+                simulated("coretemp:temp1", "coretemp", "Package id 0 (simulé)", MockKind::Cpu),
+                simulated("thinkpad:temp1", "thinkpad", "CPU (simulé)", MockKind::Cpu),
+                simulated("acpitz:temp1", "acpitz", "Carte mère (simulé)", MockKind::Board),
             ],
         }
     }
@@ -138,5 +135,17 @@ pub(crate) fn list_dir(path: &Path) -> Vec<PathBuf> {
             .filter(|p| p.is_dir())
             .collect(),
         Err(_) => Vec::new(),
+    }
+}
+
+/// Capteur simulé : même forme qu'un capteur hwmon, mais branché sur le modèle
+/// thermique au lieu d'un fichier sysfs.
+fn simulated(id: &str, chip: &str, label: &str, kind: MockKind) -> TempSensor {
+    TempSensor {
+        id: id.to_string(),
+        chip: chip.to_string(),
+        label: label.to_string(),
+        path: PathBuf::new(),
+        mock: Some(kind),
     }
 }
