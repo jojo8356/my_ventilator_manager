@@ -39,43 +39,59 @@
 ## 2. Modules
 
 Un **dossier par module**, des fichiers de moins de 200 lignes (le plus gros du
-dépôt : `api/commands.rs`, 199 lignes), regroupés par proximité fonctionnelle. Chaque dossier
-ré-exporte son API depuis son `mod.rs` (`pub use`), donc les chemins
-`crate::curve::advance`, `crate::backend::FanBackend`, etc. sont inchangés.
+dépôt : `cli.rs`, 193 lignes). Chaque dossier ré-exporte son API depuis son `mod.rs`
+(`pub use`), donc les chemins `crate::curve::advance`,
+`crate::backend::FanBackend`, etc. sont inchangés.
 
 | Module | Fichiers (lignes) | Responsabilité | E/S ? |
 |---|---|---|---|
-| `src/main.rs` (114) | — | point d'entrée, journalisation, code de sortie | démarrage |
-| `src/commands/` | `mod` 34, `calibrate` 40, `check` 118, `common` 34, `dispatch` 54, `gen_config` 38, `list` 71, `monitor` 41, `restore` 43, `run` 104 | une sous-commande par fichier (dispatch, list, check, run…) | oui |
-| `src/cli.rs` (177) | — | définition clap (globales + sous-commandes) | non |
+| `src/main.rs` (35) | — | binaire : arguments, journalisation, code de sortie | démarrage |
+| `src/lib.rs` (66) | — | bibliothèque : déclaration des modules, `deny(unsafe_code)` | non |
+| `src/commands/` | `mod` 34, `calibrate` 40, `check` 118, `common` 34, `dispatch` 54, `gen_config` 38, `list` 71, `monitor` 41, `restore` 43, `run` 120, `run_tests` 41 | une sous-commande par fichier (dispatch, list, check, run…) | oui |
+| `src/cli.rs` (193) | — | définition clap (globales + sous-commandes) | non |
 | `src/config/` | `mod` 37, `curves` 68, `fan` 90, `load` 54, `model` 39, `tests` 114, `types` 101, `validate` 84 | TOML, validation, courbes, profils | lecture fichier |
 | `src/curve/` | `mod` 31, `advance` 101, `builtin` 49, `level` 34, `shape` 92, `tests` 106 | courbes, hystérésis, pentes, cran ↔ PWM | non |
 | `src/controller/` | `mod` 32, `evaluate` 120, `fusion` 32, `policy` 77, `reason` 80, `runtime` 46, `tests` 161, `tracker` 64 | fusion, lissage, anticipation, garde-fous | non |
 | `src/sensors/` | `mod` 28, `basic` 22, `cpu` 57, `discover` 142, `load` 17, `select` 69, `sensor` 49, `tests` 50 | découverte `hwmon`/`thermal`, motifs, charge CPU | oui |
 | `src/devices/` | `mod` 34, `detect` 73, `detect_fans` 88, `diag` 81, `spec` 65, `tests` 30 | détection, `DeviceSpec` réouvrable, diagnostic | oui |
-| `src/backend/` | `mod` 35, `fan_trait` 45, `hwmon` 88, `hwmon_fan` 108, `mock` 82, `mode` 66, `tests` 37, `tpacpi` 124 | `FanBackend` : tpacpi, hwmon, mock | oui |
-| `src/supervisor/` | `mod` 63, `actuator` 84, `actuator_loop` 174, `devices_map` 67, `health` 63, `options` 51, `plan` 125, `restorer` 68, `run` 157, `sampler` 106, `session` 151, `shared` 114, `startup` 49, `telemetry` 103, `tests` 103 | threads, supervision, `Restorer`, télémétrie, consigne manuelle | oui |
-| `src/api/` | `mod` 48, `command_tests` 87, `commands` 199, `config_dto` 185, `dto` 148, `http` 165, `meta` 73, `response` 91, `routes` 124, `server` 124, `state` 173, `tests` 128 | API interne HTTP/JSON : lecture, commandes, autorisation | socket locale |
-| `src/json/` | `mod` 29, `convert` 47, `fields` 150, `form` 72, `parse` 170, `tests` 78, `value` 167 | JSON maison : encodage (logs, API) et analyse des corps | non |
-| `src/logging/` | `mod` 74, `buffer` 89, `format` 126, `tests` 74 | journal texte/JSON + tampon circulaire pour `GET /logs` | stderr |
+| `src/backend/` | `mod` 35, `fan_trait` 45, `hwmon` 88, `hwmon_fan` 108, `mock` 82, `mode` 78, `tests` 37, `tpacpi` 124 | `FanBackend` : tpacpi, hwmon, mock | oui |
+| `src/supervisor/` | `mod` 68, `actuator` 84, `actuator_loop` 176, `devices_map` 67, `health` 63, `manual_tests` 88, `options` 51, `plan` 125, `restorer` 68, `run` 161, `sampler` 106, `session` 151, `shared` 114, `startup` 49, `telemetry` 103, `tests` 103 | threads, supervision, `Restorer`, télémétrie, consigne manuelle | oui |
+| `src/api/` | `mod` 72, `auth` 106, `auth_tests` 106, `config_dto` 189, `dto` 148, `input_tests` 141, `limits` 36, `meta` 73, `read` 140, `response` 124, `router` 58, `security_tests` 134, `server` 124, `state` 125, `support` 126, `tests` 132, `token` 114, `write` 184, `write_fields` 135, `write_tests` 124 | API interne axum/tokio : routes, auth, handlers, état | socket locale |
+| `src/json/` | `mod` 31, `convert` 47, `fields` 150, `form` 72, `parse` 170, `security_tests` 124, `tests` 78, `value` 167 | JSON maison : encodage (logs, API) et analyse des corps | non |
+| `src/logging/` | `mod` 86, `buffer` 89, `format` 149, `tests` 131 | journal texte/JSON + tampon circulaire pour `GET /logs` | stderr |
 | `src/monitor.rs` (178) | — | affichage temps réel (lecture seule) | oui |
 | `src/calibrate/` | `mod` 24, `run` 151, `suggest` 62, `tests` 31 | balayage consigne → régime, courbe proposée | oui |
 | `src/mock.rs` (177) | — | modèle thermique simulé | non |
-| `src/signals.rs` (48) | — | SIGINT/SIGTERM/API → `AtomicBool` | oui |
-| `src/util.rs` (156) | — | sysfs/procfs, verrous, conversions | oui |
+| `src/signals.rs` (54) | — | SIGINT/SIGTERM/API → `AtomicBool` | oui |
+| `src/util.rs` (161) | — | sysfs/procfs, verrous, conversions | oui |
+| `tests/` | `api_e2e` 170, `cli` 81, `config` 102 | intégration : `api_e2e`, `cli`, `config` (socket réelle, aucun privilège) | non |
 
-Total `src/` : 8796 lignes, 102 fichiers, **aucun au-dessus de 199 lignes**.
+`src/` : 10042 lignes ; `tests/` : 353 lignes ; 162 tests
+(`#[test]` + `#[tokio::test]`). **Aucun fichier au-dessus de 199 lignes.**
+
+Dépendances directes : `anyhow`, `clap` (+`clap_complete`), `env_logger`, `log`,
+`serde`, `toml`, et pour l'API `axum`, `tokio`, `tower`. `serde_json` et
+`http-body-util` sont **réservés aux tests** (`[dev-dependencies]`) : le binaire
+n'embarque ni sérialiseur JSON générique ni client HTTP.
 
 ### 2.1 API interne (facultative)
 
-`src/api/` embarque un serveur HTTP/1.1 + JSON écrit à la main (aucune
-dépendance nouvelle), activé par `run --listen`. Il expose l'état, les capteurs,
-les courbes, le plan et le journal (`GET`), et permet une consigne manuelle
-temporaire, la bascule `--dry-run`, la remise au BIOS et l'arrêt (`POST`).
-L'API partage les `Arc` du superviseur : **aucun second chemin de décision**,
-donc rien à synchroniser de plus. Un jeton est obligatoire dès que l'écoute sort
-du loopback (sinon le démon refuse de démarrer). Référence complète :
-[`api.md`](api.md).
+`src/api/` embarque un serveur **axum** sur **tokio**, activé par `run --listen`.
+C'est le seul endroit du programme qui utilise un ordonnanceur asynchrone : le
+runtime (deux threads de travail) est créé dans `api::server::serve` et confiné au
+thread `vm-api`, donc la régulation reste un ensemble de threads bloquants
+prévisibles. L'API partage les `Arc` du superviseur : **aucun second chemin de
+décision**, donc rien à synchroniser de plus.
+
+L'empilement des couches est unique et déclaratif (`api/router.rs`) : auth →
+borne de concurrence → limite de corps → handlers → `fallback` 404/405. Ajouter
+une route = une ligne dans la table plus un handler ; l'authentification, les
+erreurs JSON et les en-têtes de sécurité (`no-store`, `nosniff`) sont déjà là.
+
+Un jeton est obligatoire dès qu'un jeton est configuré, et le démon refuse de
+démarrer hors loopback sans jeton. Références : [`api.md`](api.md) (contrat
+HTTP), [`threat-model.md`](threat-model.md) (menaces), [`testing.md`](testing.md)
+(tests).
 
 ### 2.2 Journal
 
@@ -98,10 +114,13 @@ Règle de dépendance : `curve` et `controller` **n'importent ni `backend` ni
 | superviseur | 1 (principal) | liveness, redémarrages, arrêt propre | 5/s (boucle 200 ms) |
 | échantillonneur | 1 | lit tous les capteurs, publie un `Sample` | 1,3/s (`poll_interval_ms`) |
 | actionneur | 1 par **groupe de politiques** | évalue et écrit les consignes | 1,3/s par groupe |
+| API (`vm-api`) | 0 ou 1 | runtime tokio (2 threads de travail) + accueil des connexions | à la demande |
 
-Total typique sur un T560 : **3 threads**, ~8 réveils par seconde, moins de 1 % de
-CPU, quelques centaines de Kio de RSS. Les threads sont nommés (`vm-sampler`,
-`vm-fan-0`, …) pour que `htop -H` et `gdb` restent lisibles.
+Total typique sur un T560 : **3 threads sans l'API**, ~8 réveils par seconde, moins
+de 1 % de CPU, quelques centaines de Kio de RSS. Avec `--listen`, on ajoute le
+thread `vm-api` et ses deux threads de travail tokio, qui dorment quand personne
+n'appelle l'API. Les threads sont nommés (`vm-sampler`, `vm-fan-0`, `vm-api`) pour
+que `htop -H` et `gdb` restent lisibles.
 
 ### Pourquoi un seul échantillonneur ?
 
@@ -244,19 +263,32 @@ Validation : noms uniques, `min_pwm ≤ max_pwm`, `emergency_c < panic_c`,
   ajouter le champ à `Sample`, l'alimenter dans `sampler_main`, l'utiliser dans
   `controller::evaluate` — toujours sans E/S dans le contrôleur.
 
-## 11. Tests
+## 11. Bibliothèque, binaire et tests
+
+Le crate produit **deux** cibles : le binaire `ventilator-manager` (`src/main.rs`,
+réduit à l'analyse des arguments) et la bibliothèque `ventilator_manager`
+(`src/lib.rs`), qui expose les modules. C'est ce qui rend possible :
+
+- les tests d'intégration du répertoire `tests/` (CLI, configuration, API sur une
+  vraie socket), qui ne voient que l'API publique ;
+- la réutilisation du plan, des courbes ou du serveur d'API par un autre
+  programme Rust.
+
+`#![deny(unsafe_code)]` est déclaré dans `src/lib.rs` ; les deux appels système
+nécessaires portent une dérogation locale et documentée.
 
 ```bash
-cargo test           # 35+ tests unitaires, aucun privilège requis
-cargo run -- run --simulate --once     # fumée : monde simulé, 1 cycle
-cargo run -- monitor --simulate -n 5   # affichage sans matériel
-cargo run -- check                     # diagnostic réel (lecture)
+cargo test --all-targets              # unitaires + intégration, sans privilège
+cargo run -- run --simulate --once    # fumée : monde simulé, 1 cycle
+cargo run -- monitor --simulate -n 5  # affichage sans matériel
+cargo run -- check                    # diagnostic réel (lecture)
 ```
 
-Les tests couvrent : conversion cran ↔ PWM, monotonie des courbes, hystérésis,
-temps de résidence, pentes, fusion des capteurs, garde-fous, coup de fouet, garde
-tachymétrique, regroupement des politiques, rejet des configurations invalides,
-modèle thermique simulé.
+Carte complète des tests, niveaux et limites : [`testing.md`](testing.md).
+En résumé : décision pure (`curve`, `controller`), sécurité de l'API
+(authentification, entrées hostiles, limites), robustesse de l'analyseur JSON et
+du journal (injection de ligne), validation de la configuration, et parcours de
+bout en bout sur socket réelle (`tests/api_e2e.rs`).
 
 ## 12. Références
 

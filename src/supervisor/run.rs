@@ -16,7 +16,7 @@ use crate::sensors::{CpuLoadSampler, SensorSet};
 use crate::signals;
 use crate::util;
 use crate::mock;
-use crate::api::{serve, ApiConfig, ApiState};
+use crate::api::{serve, ApiState};
 
 /// Lance la régulation jusqu'à l'arrêt demandé (durée, `--once`, signal).
 pub fn run(plan: Plan, options: RunOptions) -> Result<()> {
@@ -74,8 +74,7 @@ pub fn run(plan: Plan, options: RunOptions) -> Result<()> {
                 session.start,
                 session.options.api_token.clone(),
             ));
-            let config = ApiConfig::new(addr, session.options.api_token.clone());
-            Some(serve(state, config)?)
+            Some(serve(state, addr)?)
         }
         None => None,
     };
@@ -153,7 +152,7 @@ pub fn run(plan: Plan, options: RunOptions) -> Result<()> {
     }
     let _ = sampler.join();
     if let Some(api) = api {
-        let _ = api.join();
+        api.join();
         info!("API interne : arrêtée");
     }
     drop(restorer);

@@ -7,7 +7,7 @@
 
 use anyhow::Result;
 
-use super::parse::{Fields, Scalar};
+use super::fields::{Fields, Scalar};
 
 /// Analyse un corps `application/x-www-form-urlencoded`.
 pub fn parse_form(body: &str) -> Fields {

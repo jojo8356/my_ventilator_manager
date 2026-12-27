@@ -30,9 +30,12 @@ Debian 13, un ventilateur piloté par l'EC), mais tout matériel exposant
 
 Côté Rust : `clap` (arguments, sous-commandes, complétions), `log` + `env_logger`
 (journalisation), `serde` + `toml` (configuration), `anyhow` (erreurs
-contextualisées). Aucun `async`, aucun `unsafe` hors des deux appels libc minimaux
-(`geteuid`, `signal`) ; l'API et le JSON sont écrits à la main, sans nouvelle
-dépendance.
+contextualisées), et pour l'API `axum` + `tokio` + `tower` (HTTP/1.1, routage,
+middleware). L'asynchrone est **confiné** au thread `vm-api` : la régulation reste
+un ensemble de threads bloquants. `unsafe` est interdit à l'échelle du crate
+(`#![deny(unsafe_code)]`), hors deux appels libc documentés (`geteuid`, `signal`).
+Le JSON de l'API et des logs est écrit à la main ; `serde_json` n'est utilisé que
+par les tests.
 
 ---
 
@@ -51,8 +54,19 @@ curl -s 'localhost:7654/logs?limit=20&level=warn' | jq -r '.lines[].msg'
 ```
 
 Écouter ailleurs que sur la boucle locale exige un jeton (sinon le démon refuse
-de démarrer) : `--listen 0.0.0.0:7654 --api-token "$(head -c24 /dev/urandom | base64)"`,
-puis `curl -H "X-Api-Token: …"`. Détail des routes : [`docs/api.md`](docs/api.md).
+de démarrer). Préférez un fichier `0600` à un argument, qui resterait visible dans
+`ps` :
+
+```bash
+install -m 600 /dev/stdin /etc/ventilator-manager/api.token <<<"$(openssl rand -hex 32)"
+sudo ventilator-manager run --listen 7654 --api-token-file /etc/ventilator-manager/api.token
+curl -s -H "X-Api-Token: $(cat /etc/ventilator-manager/api.token)" localhost:7654/status
+```
+
+Le jeton se lit uniquement dans les en-têtes (`X-Api-Token` ou
+`Authorization: Bearer …`), jamais dans l'URL. Corps limité à 16 Kio, 32 requêtes
+simultanées, réponses `no-store`. Contrat complet : [`docs/api.md`](docs/api.md) ;
+menaces et contre-mesures : [`docs/threat-model.md`](docs/threat-model.md).
 
 ## Journal en JSON
 
@@ -122,6 +136,10 @@ Options globales : `-v/-vv` (debug/trace), `-q`, `-c FICHIER`, `--dry-run`,
 | [`docs/ventilateurs-optimisation.md`](docs/ventilateurs-optimisation.md) | état de l'art de l'optimisation des ventilateurs : 16 règles justifiées, pièges, courbes, protocole de validation, sources |
 | [`docs/architecture.md`](docs/architecture.md) | architecture du programme : modules, threads, algorithmes, modes de défaillance, extension |
 | [`docs/installation.md`](docs/installation.md) | installation Debian, systemd, veille/reprise, dépannage |
+| [`docs/api.md`](docs/api.md) | API interne HTTP/JSON : routes, sécurité, exemples `curl`/`jq`/Python |
+| [`docs/testing.md`](docs/testing.md) | niveaux de tests, carte des tests, CI, ce qui n'est pas couvert |
+| [`docs/threat-model.md`](docs/threat-model.md) | modèle de menaces : actifs, frontières, contre-mesures, limites |
+| [`SECURITY.md`](SECURITY.md) | versions prises en charge, signalement, configuration durcie |
 | [`config/ventilator-manager.toml`](config/ventilator-manager.toml) | configuration commentée (c'est aussi la configuration embarquée) |
 
 ---
@@ -138,6 +156,7 @@ Options globales : `-v/-vv` (debug/trace), `-q`, `-c FICHIER`, `--dry-run`,
 * `--dry-run` et `--simulate` ne touchent jamais au matériel.
 * Une courbe ne remplace pas l'entretien : poussière dans le radiateur et pâte
   thermique sèche sont les causes premières d'un portable qui chauffe.
+* Politique de signalement et modèle de sécurité : [`SECURITY.md`](SECURITY.md).
 
 Ce logiciel écrit dans des attributs noyau qui commandent du matériel.
 Il est fourni tel quel, sans garantie ; validez toujours avec
@@ -148,12 +167,25 @@ Il est fourni tel quel, sans garantie ; validez toujours avec
 ## Développement
 
 ```bash
-cargo test                 # tests unitaires (aucun privilège, aucun matériel)
+cargo test --all-targets   # unitaires + intégration (aucun privilège, aucun matériel)
 cargo run -- run --simulate --once
 cargo run -- monitor --simulate -n 5
 cargo clippy --all-targets
 cargo fmt
 ```
+
+Le crate est **lib + bin** : `src/lib.rs` expose les modules, `src/main.rs` se
+limite aux arguments, ce qui rend testables la CLI, la configuration et l'API
+depuis `tests/` (socket réelle, port éphémère).
+
+| où | quoi |
+|---|---|
+| `src/**/tests.rs`, `src/**/*_tests.rs` | logique pure et API en mémoire |
+| `tests/api_e2e.rs` | vrai TCP : 401, 413, requête malformée, connexion lente |
+| `tests/cli.rs`, `tests/config.rs` | contrat public de la CLI et validation du TOML |
+
+Carte complète, niveaux et limites : [`docs/testing.md`](docs/testing.md) ; CI
+(`.github/workflows/ci.yml`) : tests stable/beta, clippy, doc, MSRV, audit.
 
 Structure : la logique de décision (`curve`, `controller`) n'a **aucune** E/S ;
 les accès matériels sont isolés dans `backend`, `devices` et `util`. Voir

@@ -2,16 +2,15 @@
 //!
 //! Aucune donnée n'est recopiée : l'API lit la même télémétrie que le moniteur
 //! et écrit dans le même état partagé que les actionneurs. Elle ne peut donc pas
-//! afficher autre chose que ce que la régulation fait réellement.
+//! afficher autre chose que ce que la régulation fait réellement — et il n'y a
+//! pas de second état à garder cohérent.
 
-use std::net::{IpAddr, SocketAddr};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 
 use anyhow::{bail, Result};
 
-use super::http::Request;
 use crate::config::Config;
 use crate::controller::Policy;
 use crate::devices::DeviceSpec;
@@ -33,7 +32,7 @@ pub struct ApiState {
     pub simulate: bool,
     pub start: Instant,
     pub version: &'static str,
-    /// Jeton exigé dès que l'API écoute au-delà du loopback.
+    /// Jeton exigé dès qu'un jeton est configuré (voir [`super::auth`]).
     pub token: Option<String>,
 }
 
@@ -84,6 +83,11 @@ impl ApiState {
 
     /// Traduit `all`, un indice (`0`) ou un nom (`cpu`, `thinkpad:pwm1`) en
     /// indices de ventilateurs.
+    ///
+    /// Le sélecteur vient de l'extérieur : il ne sert **jamais** à construire un
+    /// chemin de fichier, seulement à comparer des noms connus. Une entrée
+    /// hostile (`../../etc/passwd`, `%00`, 10 000 caractères) ne peut donc que
+    /// produire une erreur 404.
     pub fn resolve_fans(&self, selector: &str) -> Result<Vec<usize>> {
         let selector = selector.trim();
         if selector.is_empty() || selector.eq_ignore_ascii_case("all") || selector == "*" {
@@ -111,80 +115,11 @@ impl ApiState {
                 .map(|index| self.policies[index].fan_name.clone())
                 .collect();
             bail!(
-                "ventilateur « {selector} » inconnu (disponibles : {})",
+                "ventilateur « {} » inconnu (disponibles : {})",
+                super::limits::clipped(selector),
                 names.join(", ")
             );
         }
         Ok(matched)
-    }
-
-    /// Un jeton est-il requis, et la requête en fournit-elle un valide ?
-    ///
-    /// Sans jeton configuré, seules les connexions locales sont acceptées : le
-    /// serveur refuse déjà de démarrer sur une adresse non locale dans ce cas,
-    /// mais on revérifie ici (défense en profondeur, et cas du NAT/proxy).
-    pub fn authorized(&self, request: &Request, remote: SocketAddr) -> bool {
-        match &self.token {
-            None => is_local(remote),
-            Some(expected) => {
-                let provided = request
-                    .header("x-api-token")
-                    .map(|value| value.to_string())
-                    .or_else(|| {
-                        request
-                            .header("authorization")
-                            .and_then(|value| value.strip_prefix("Bearer "))
-                            .map(|value| value.trim().to_string())
-                    });
-                match provided {
-                    Some(given) => constant_time_eq(given.as_bytes(), expected.as_bytes()),
-                    None => false,
-                }
-            }
-        }
-    }
-}
-
-/// Vrai si la connexion vient de la machine elle-même.
-///
-/// On couvre `127.0.0.0/8`, `::1` et les adresses IPv4 mappées en IPv6
-/// (`::ffff:127.0.0.1`), que le noyau peut renvoyer selon la famille écoutée.
-pub fn is_local(addr: SocketAddr) -> bool {
-    match addr.ip() {
-        IpAddr::V4(ip) => ip.is_loopback(),
-        IpAddr::V6(ip) => {
-            ip.is_loopback()
-                || ip
-                    .to_ipv4_mapped()
-                    .map(|mapped| mapped.is_loopback())
-                    .unwrap_or(false)
-        }
-    }
-}
-
-/// Comparaison à durée constante : inutile de laisser fuir la longueur du préfixe
-/// commun d'un jeton, même sur une socket locale.
-fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
-    if left.len() != right.len() {
-        return false;
-    }
-    let mut diff = 0u8;
-    for (a, b) in left.iter().zip(right.iter()) {
-        diff |= a ^ b;
-    }
-    diff == 0
-}
-
-#[cfg(test)]
-mod tests {
-    use super::constant_time_eq;
-
-    #[test]
-    fn constant_time_comparison_is_exact() {
-        assert!(constant_time_eq(b"secret", b"secret"));
-        assert!(!constant_time_eq(b"secret", b"secreT"));
-        assert!(!constant_time_eq(b"secret", b"secret "));
-        assert!(!constant_time_eq(b"", b"x"));
-        assert!(constant_time_eq(b"", b""));
     }
 }

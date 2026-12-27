@@ -30,11 +30,15 @@ EXEMPLES :
   sudo ventilator-manager run --log-format json  # journal machine-lisible (une ligne = un objet)
 
 API INTERNE (--listen, commande `run` uniquement) :
-  HTTP/1.1 + JSON, 127.0.0.1 par défaut. Toute écoute hors loopback exige
-  --api-token (ou $VM_API_TOKEN) ; sans jeton, le démon refuse de démarrer.
+  HTTP/1.1 + JSON, 127.0.0.1 par défaut. Toute écoute hors loopback exige un
+  jeton (--api-token, --api-token-file ou $VM_API_TOKEN) ; sans jeton, le démon
+  refuse de démarrer. Le jeton se transmet par l'en-tête X-Api-Token ou
+  Authorization: Bearer … (jamais dans l'URL : les URL finissent dans les logs).
   GET /  /healthz  /status  /fans  /fans/{id}  /sensors  /config  /curves
       /curves/{nom}  /plan  /logs?limit=&level=
   POST /mode  /dry-run  /restore  /stop
+  Corps : JSON plat ou formulaire, 16 Kio maximum. POST /stop et /restore sont
+  journalisés ; /mode expire tout seul (ttl_s, 3600 s maximum).
 
 SÉCURITÉ :
   Le démon rend les ventilateurs au BIOS à l'arrêt (Ctrl-C compris) et arme le
@@ -85,8 +89,20 @@ pub struct Cli {
     pub listen: Option<String>,
 
     /// Jeton exigé par l'API ; obligatoire si `--listen` sort du loopback
+    ///
+    /// Visible dans `ps` : préférez `--api-token-file`.
     #[arg(long = "api-token", value_name = "JETON", env = "VM_API_TOKEN", global = true)]
     pub api_token: Option<String>,
+
+    /// Fichier contenant le jeton d'API (0600 recommandé, invisible dans `ps`)
+    #[arg(
+        long = "api-token-file",
+        value_name = "FICHIER",
+        env = "VM_API_TOKEN_FILE",
+        global = true,
+        conflicts_with = "api_token"
+    )]
+    pub api_token_file: Option<PathBuf>,
 
     #[command(subcommand)]
     pub command: Command,

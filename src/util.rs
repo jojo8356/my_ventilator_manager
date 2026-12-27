@@ -17,6 +17,11 @@ extern "C" {
 
 /// Vrai si le processus tourne avec les privilèges root (nécessaire pour écrire
 /// dans `/sys/class/hwmon/*/pwm*` ou `/proc/acpi/ibm/fan`).
+///
+/// Seule dérogation à `#![deny(unsafe_code)]` avec [`crate::signals::install`] :
+/// `geteuid` est un appel système trivial, sans pointeur, qui ne peut pas
+/// échouer ni invalider de mémoire.
+#[allow(unsafe_code)]
 pub fn is_root() -> bool {
     // `geteuid` est trivial, sans allocation, et ne peut pas échouer.
     unsafe { geteuid() == 0 }

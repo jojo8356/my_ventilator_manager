@@ -1,91 +1,124 @@
-//! Réponses HTTP : statuts, en-têtes, écriture sur la socket.
+//! Réponses de l'API : statut + document JSON, erreurs normalisées.
 //!
-//! Toujours `Connection: close` et `Content-Length` explicite : le client n'a
-//! jamais à deviner quand la réponse se termine (pas de `chunked`).
+//! Deux garanties, vérifiées par les tests de sécurité :
+//! * toute réponse JSON porte `Cache-Control: no-store` (des températures et des
+//!   régimes ne doivent pas atterrir dans un cache intermédiaire) et
+//!   `X-Content-Type-Options: nosniff` ;
+//! * toute erreur a la même forme `{"ok":false,"error":"…"}` quel que soit le
+//!   statut, donc un client n'a qu'un seul cas à traiter.
 
-use std::io::Write;
-use std::net::TcpStream;
-
-use anyhow::{Context, Result};
+use axum::http::{header, StatusCode};
+use axum::response::{IntoResponse, Response};
 
 use crate::json::Json;
 
-/// Une réponse prête à écrire.
-#[derive(Clone, Debug)]
-pub struct Response {
-    pub status: u16,
-    pub content_type: &'static str,
-    pub body: String,
-    pub headers: Vec<(String, String)>,
+/// Une réponse réussie : statut + corps JSON.
+pub type Reply = (StatusCode, Json);
+
+impl IntoResponse for Json {
+    fn into_response(self) -> Response {
+        (
+            [
+                (header::CONTENT_TYPE, "application/json; charset=utf-8"),
+                (header::CACHE_CONTROL, "no-store"),
+                (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+            ],
+            self.encode(),
+        )
+            .into_response()
+    }
 }
 
-impl Response {
-    pub fn json(status: u16, value: &Json) -> Self {
+/// Erreur d'API. Le message est destiné au client : jamais de détail interne
+/// (chemin de fichier, contenu d'`errno`, secret) au-delà du statut 500.
+#[derive(Debug, Clone)]
+pub struct ApiError {
+    pub status: StatusCode,
+    pub message: String,
+}
+
+impl ApiError {
+    pub fn new(status: StatusCode, message: impl Into<String>) -> Self {
         Self {
             status,
-            content_type: "application/json; charset=utf-8",
-            body: value.encode(),
-            headers: Vec::new(),
+            message: message.into(),
         }
     }
 
-    /// Réponse d'erreur normalisée : `{"ok":false,"error":"…"}`.
-    pub fn error(status: u16, message: impl Into<String>) -> Self {
-        let value = Json::object(vec![
+    pub fn bad_request(message: impl Into<String>) -> Self {
+        Self::new(StatusCode::BAD_REQUEST, message)
+    }
+
+    pub fn unauthorized(message: impl Into<String>) -> Self {
+        Self::new(StatusCode::UNAUTHORIZED, message)
+    }
+
+    pub fn not_found(message: impl Into<String>) -> Self {
+        Self::new(StatusCode::NOT_FOUND, message)
+    }
+
+    pub fn unprocessable(message: impl Into<String>) -> Self {
+        Self::new(StatusCode::UNPROCESSABLE_ENTITY, message)
+    }
+
+    pub fn payload_too_large(message: impl Into<String>) -> Self {
+        Self::new(StatusCode::PAYLOAD_TOO_LARGE, message)
+    }
+
+    pub fn internal(message: impl Into<String>) -> Self {
+        Self::new(StatusCode::INTERNAL_SERVER_ERROR, message)
+    }
+}
+
+impl From<anyhow::Error> for ApiError {
+    fn from(err: anyhow::Error) -> Self {
+        Self::internal(format!("{err:#}"))
+    }
+}
+
+impl From<String> for ApiError {
+    fn from(message: String) -> Self {
+        Self::internal(message)
+    }
+}
+
+impl From<&str> for ApiError {
+    fn from(message: &str) -> Self {
+        Self::internal(message.to_string())
+    }
+}
+
+impl IntoResponse for ApiError {
+    fn into_response(self) -> Response {
+        let body = Json::object(vec![
             ("ok", Json::Bool(false)),
-            ("error", Json::string(message.into())),
+            ("error", Json::string(self.message)),
         ]);
-        Self::json(status, &value)
-    }
-
-    pub fn text(status: u16, body: impl Into<String>) -> Self {
-        Self {
-            status,
-            content_type: "text/plain; charset=utf-8",
-            body: body.into(),
-            headers: Vec::new(),
-        }
-    }
-
-    pub fn header(mut self, name: &str, value: &str) -> Self {
-        self.headers.push((name.to_string(), value.to_string()));
-        self
-    }
-
-    fn reason(&self) -> &'static str {
-        match self.status {
-            200 => "OK",
-            201 => "Created",
-            202 => "Accepted",
-            204 => "No Content",
-            400 => "Bad Request",
-            401 => "Unauthorized",
-            403 => "Forbidden",
-            404 => "Not Found",
-            405 => "Method Not Allowed",
-            409 => "Conflict",
-            413 => "Payload Too Large",
-            422 => "Unprocessable Entity",
-            500 => "Internal Server Error",
-            503 => "Service Unavailable",
-            _ => "Status",
-        }
+        (self.status, body).into_response()
     }
 }
 
-/// Écrit la réponse puis ferme la connexion.
-pub fn write_response(stream: &mut TcpStream, response: &Response) -> Result<()> {
-    let mut out = format!("HTTP/1.1 {} {}\r\n", response.status, response.reason());
-    out.push_str(&format!("Content-Type: {}\r\n", response.content_type));
-    out.push_str(&format!("Content-Length: {}\r\n", response.body.len()));
-    out.push_str("Cache-Control: no-store\r\n");
-    out.push_str("Connection: close\r\n");
-    for (name, value) in &response.headers {
-        out.push_str(&format!("{name}: {value}\r\n"));
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::json::Json;
+
+    #[test]
+    fn errors_are_normalised() {
+        let error = ApiError::unprocessable("pwm hors bornes");
+        assert_eq!(error.status, StatusCode::UNPROCESSABLE_ENTITY);
+        assert_eq!(error.message, "pwm hors bornes");
+        let body = Json::object(vec![
+            ("ok", Json::Bool(false)),
+            ("error", Json::string(error.message.clone())),
+        ]);
+        assert_eq!(body.encode(), r#"{"ok":false,"error":"pwm hors bornes"}"#);
     }
-    out.push_str("\r\n");
-    out.push_str(&response.body);
-    stream.write_all(out.as_bytes()).context("écriture de la réponse")?;
-    stream.flush().context("vidage de la réponse")?;
-    Ok(())
+
+    #[test]
+    fn anyhow_conversion_is_a_500() {
+        let error: ApiError = anyhow::anyhow!("lecture de la courbe").into();
+        assert_eq!(error.status, StatusCode::INTERNAL_SERVER_ERROR);
+        assert!(error.message.contains("courbe"));
+    }
 }

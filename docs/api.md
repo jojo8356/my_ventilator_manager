@@ -21,6 +21,10 @@ L'API ne duplique **aucune** donnée : elle lit la télémétrie atomique des
 actionneurs et écrit dans l'état partagé qu'ils consultent. Ce qu'elle affiche
 est donc exactement ce que la régulation fait.
 
+Pile : **axum** (routeur typé, extracteurs, middleware) sur **tokio**, confiné au
+thread `vm-api` — le superviseur reste un programme à threads bloquants. Le JSON
+est produit par l'encodeur maison (`src/json`), testé par ailleurs.
+
 ---
 
 ## 1. Démarrage
@@ -31,6 +35,10 @@ sudo ventilator-manager run --listen 127.0.0.1:7654
 
 # un simple numéro de port suffit (→ 127.0.0.1:7654)
 sudo ventilator-manager run --listen 7654
+
+# forme recommandée dès qu'un jeton est nécessaire : un fichier 0600
+sudo install -m 600 /dev/stdin /etc/ventilator-manager/api.token <<<"$(openssl rand -hex 32)"
+sudo ventilator-manager run --listen 7654 --api-token-file /etc/ventilator-manager/api.token
 ```
 
 Sans `--listen`, aucun port n'est ouvert : l'API est strictement facultative.
@@ -42,35 +50,44 @@ Sans `--listen`, aucun port n'est ouvert : l'API est strictement facultative.
 | `--listen 127.0.0.1:…` ou `[::1]:…` | accepté sans jeton (connexions locales seulement) |
 | `--listen` sur une autre adresse | **refus de démarrer** sans `--api-token` |
 | `--api-token <secret>` | chaque requête doit fournir `X-Api-Token: <secret>` ou `Authorization: Bearer <secret>` |
+| `--api-token-file <fichier>` | même chose, mais le secret reste hors de `ps` (0600 recommandé, avertissement sinon) |
 | `GET /healthz` | toujours anonyme (sondage de vie, sans détail : ni températures, ni ventilateurs) |
 
-Le jeton se lit aussi dans `$VM_API_TOKEN` (pratique pour systemd) :
+`--api-token` et `--api-token-file` sont **exclusifs** ; les variables
+`$VM_API_TOKEN` / `$VM_API_TOKEN_FILE` font la même chose. Un jeton configuré
+s'applique **partout**, loopback compris : une fois qu'un secret existe, il n'y a
+plus d'exception locale.
 
-```bash
-Environment=VM_API_TOKEN=…   # drop-in systemd en 0600, jamais en ligne de commande
-```
+Le jeton ne se transmet **jamais** dans l'URL (`?api_token=…` est ignoré) : les
+URL finissent dans les journaux d'accès et dans l'historique du shell.
 
 Autres garde-fous :
 
 - comparaison du jeton à **durée constante** (pas de fuite de préfixe) ;
-- réponses en `Connection: close`, `Content-Length` explicite, **5 s** de délai
-  en lecture comme en écriture ;
-- corps limité à **16 Kio**, en-têtes à **32 Kio** ;
-- une requête par connexion, une connexion à la fois (le débit utile d'un
-  pilotage de ventilateur se compte en requêtes/minute) ;
+- corps limité à **16 Kio** (`413` au-delà) et **32 requêtes** simultanées au
+  maximum ; réponses en `Cache-Control: no-store` +
+  `X-Content-Type-Options: nosniff`, donc jamais mises en cache ;
+- les entrées hostiles (sélecteur de 8 Ko, `../../etc/passwd`, `%00`) sont
+  tronquées ou refusées : elles ne sont jamais recopiées intégralement dans une
+  réponse, et ne servent jamais à construire un chemin ;
 - toute commande est **journalisée** (`API : …`) donc visible dans le journal
   systemd et dans `GET /logs`.
 
 ## 3. Protocole
 
+- **HTTP/1.1** (hyper) : `keep-alive` accepté, `Connection: close` honoré,
+  `Content-Length` obligatoire pour un corps.
 - **Requêtes** : `GET` et `POST`. Toute autre méthode renvoie `405`.
 - **Corps** : objet JSON **plat** *ou* formulaire `a=1&b=2`, au choix. Les
   valeurs imbriquées sont refusées avec un message explicite.
 - **Réponses** : `application/json; charset=utf-8`, objets compacts. En cas
   d'erreur : `{"ok":false,"error":"…"}`.
-- **Codes** : `200` OK · `202` accepté (arrêt) · `400` requête illisible ·
-  `401` jeton manquant/invalide · `404` route ou ventilateur inconnu ·
-  `405` méthode incorrecte · `422` valeur hors bornes · `500` erreur interne.
+- **Codes** : `200` OK · `202` accepté (arrêt) · `400` requête illisible ou
+  corps malformé · `401` jeton manquant/invalide · `404` route ou ventilateur
+  inconnu · `405` méthode incorrecte pour cette route · `413` corps trop gros ·
+  `422` valeur hors bornes · `500` erreur interne. Toutes les erreurs ont la
+  même forme `{"ok":false,"error":"…"}` (sauf `413`, émis par hyper avant le
+  handler).
 
 ## 4. Routes de lecture
 
@@ -236,7 +253,7 @@ L'API et les logs partagent la même sortie structurée. `--log-format json`
 produit une ligne = un objet :
 
 ```json
-{"ts":"2026-12-27T10:31:07.412Z","level":"info","target":"api::commands",
+{"ts":"2026-12-27T10:31:07.412Z","level":"info","target":"api::write",
  "msg":"API : consigne manuelle PWM 160 sur 1 ventilateur(s) [0] (ttl 60 s)",
  "uptime_ms":912340}
 ```
@@ -249,17 +266,42 @@ produit une ligne = un objet :
 | `msg` | message déjà formaté |
 | `uptime_ms` | millisecondes depuis le démarrage (corrélation avec `/status`) |
 
-En `text` (défaut) : `10:31:07.412 INFO  api::commands: API : …`. Le niveau reste
+En `text` (défaut) : `10:31:07.412 INFO  api::write: API : …`. Le niveau reste
 piloté par `-q`, `-v`/`-vv` et `RUST_LOG`.
 
 ## 8. Limites assumées
 
 - HTTP en clair, sans TLS : c'est une API **locale**, pas un service réseau ; pour
   un accès distant, passez par un tunnel SSH ou un reverse-proxy.
-- Une connexion à la fois : une requête lente peut retarder les suivantes de 5 s
-  au pire (les clients doivent poser un `timeout`).
+- Pas de délai d'expiration sur la **lecture** des en-têtes (hyper ne l'expose
+  pas via `axum::serve`) : une connexion qui n'envoie jamais la fin de ses
+  en-têtes occupe un slot jusqu'à ce que le client abandonne. Mitigé par
+  l'écoute locale et la borne de 32 requêtes en vol ; voir
+  `docs/threat-model.md` (T8).
 - Pas de streaming ni d'`EventSource` : pour suivre en continu, pollez `/status`
   (750 ms est déjà la période de la régulation).
 - Pas de modification de la configuration à chaud (`/config` est en lecture
   seule) : changez le TOML puis redémarrez le service ; ça évite de reconstruire
   les politiques sous les threads.
+
+## 9. Depuis Rust : la bibliothèque
+
+Le crate expose `ventilator_manager` (en plus du binaire) : on peut démarrer
+l'API depuis un autre programme Rust, sans réimplémenter le routage.
+
+```rust
+use std::sync::Arc;
+use ventilator_manager::api::{serve, ApiState};
+
+fn demarrer(state: ApiState) -> anyhow::Result<()> {
+    let handle = serve(Arc::new(state), "127.0.0.1:7654".parse()?)?;
+    println!("API sur http://{}", handle.addr); // port réellement attribué
+    handle.join();
+    Ok(())
+}
+```
+
+C'est ce mécanisme qu'utilisent les tests de bout en bout
+(`tests/api_e2e.rs`) : écoute sur le port `0`, requêtes HTTP réelles, aucun
+privilège. Voir [`testing.md`](testing.md) pour la carte des tests et
+[`threat-model.md`](threat-model.md) pour les menaces couvertes.

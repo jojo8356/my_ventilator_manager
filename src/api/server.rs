@@ -1,59 +1,64 @@
-//! Serveur HTTP local : acceptation des connexions, arrêt propre.
+//! Démarrage du serveur axum sur son propre thread, arrêt propre.
 //!
-//! Un seul thread, une connexion à la fois, `accept()` non bloquant sondé toutes
-//! les 100 ms pour pouvoir s'arrêter proprement. Le débit d'une API de pilotage
-//! se compte en requêtes par minute : inutile de complexifier.
+//! Pourquoi un thread dédié plutôt qu'un `#[tokio::main]` global ? Parce que le
+//! superviseur est un programme à threads bloquants (`Condvar`, sysfs) qui n'a
+//! aucune raison de devenir asynchrone : seul le serveur HTTP a besoin d'un
+//! ordonnanceur. On construit donc un runtime tokio à deux threads de travail,
+//! confiné à `vm-api`, et on l'arrête par `with_graceful_shutdown` dès que le
+//! superviseur ou un signal demande l'arrêt.
+//!
+//! La socket d'écoute est ouverte **avant** de rendre la main, ce qui permet de
+//! connaître le port réellement attribué (utile avec `--listen 127.0.0.1:0` dans
+//! les tests) et d'échouer tôt si l'adresse est déjà prise.
 
-use std::net::{SocketAddr, TcpListener, TcpStream};
+use std::net::{SocketAddr, TcpListener};
 use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use anyhow::{bail, Context, Result};
-use log::{debug, info, warn};
+use log::{debug, error, info, warn};
 
-use super::http::{self, Response};
-use super::routes;
+use super::router;
 use super::state::ApiState;
+use crate::supervisor::Shared;
 
-/// Paramètres d'écoute.
-#[derive(Clone, Debug)]
-pub struct ApiConfig {
+/// Poignée sur un serveur lancé.
+pub struct ApiHandle {
+    /// Adresse réellement écoutée (port effectif si on a demandé `:0`).
     pub addr: SocketAddr,
-    pub token: Option<String>,
+    join: JoinHandle<()>,
 }
 
-impl ApiConfig {
-    pub fn new(addr: SocketAddr, token: Option<String>) -> Self {
-        Self { addr, token }
-    }
-
-    /// Refuse une écoute non locale sans jeton : piloter un ventilateur depuis
-    /// le réseau sans authentification serait une très mauvaise idée.
-    pub fn validate(&self) -> Result<()> {
-        if !super::state::is_local(self.addr) && self.token.is_none() {
-            bail!(
-                "refus d'écouter sur {} sans jeton : ajoutez --api-token <secret> \
-                 (ou écoutez sur 127.0.0.1)",
-                self.addr
-            );
-        }
-        Ok(())
+impl ApiHandle {
+    /// Attend la fin du thread (arrêt demandé par signal ou par `POST /stop`).
+    pub fn join(self) {
+        let _ = self.join.join();
     }
 }
 
-/// Démarre le serveur ; le thread s'arrête quand le démon s'arrête.
-pub fn serve(state: Arc<ApiState>, config: ApiConfig) -> Result<JoinHandle<()>> {
-    config.validate()?;
-    let listener = TcpListener::bind(config.addr)
-        .with_context(|| format!("écoute de l'API sur {}", config.addr))?;
+/// Démarre l'API et renvoie sa poignée.
+///
+/// Refuse une écoute non locale sans jeton : piloter un ventilateur depuis le
+/// réseau sans authentification serait une très mauvaise idée. Le refus a lieu
+/// **avant** l'ouverture de la socket et avant que les actionneurs ne démarrent.
+pub fn serve(state: Arc<ApiState>, addr: SocketAddr) -> Result<ApiHandle> {
+    if !super::auth::is_local(addr) && state.token.is_none() {
+        bail!(
+            "refus d'écouter sur {addr} sans jeton : ajoutez --api-token-file <fichier> \
+             (ou --api-token <secret>), ou écoutez sur 127.0.0.1"
+        );
+    }
+
+    let listener = TcpListener::bind(addr)
+        .with_context(|| format!("écoute de l'API sur {addr}"))?;
     listener
         .set_nonblocking(true)
         .context("passage de l'API en mode non bloquant")?;
-    let bound = listener.local_addr().unwrap_or(config.addr);
+    let bound = listener.local_addr().unwrap_or(addr);
     info!(
         "API interne : http://{bound} ({}), {} ventilateur(s) exposé(s){}",
-        if config.token.is_some() {
+        if state.token.is_some() {
             "jeton requis"
         } else {
             "loopback, sans jeton"
@@ -62,63 +67,58 @@ pub fn serve(state: Arc<ApiState>, config: ApiConfig) -> Result<JoinHandle<()>> 
         if state.dry_run() { ", dry-run" } else { "" }
     );
 
-    thread::Builder::new()
+    let shared: Shared = state.shared.clone();
+    let app = router::app(state);
+    let join = thread::Builder::new()
         .name("vm-api".to_string())
-        .spawn(move || {
+        .spawn(move || run_runtime(listener, app, shared))
+        .context("démarrage du thread d'API")?;
+    Ok(ApiHandle { addr: bound, join })
+}
+
+fn run_runtime(listener: TcpListener, app: axum::Router, shared: Shared) {
+    let runtime = match tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .enable_all()
+        .build()
+    {
+        Ok(runtime) => runtime,
+        Err(err) => {
+            error!("API : runtime tokio indisponible ({err:#})");
+            return;
+        }
+    };
+    runtime.block_on(async move {
+        let listener = match tokio::net::TcpListener::from_std(listener) {
+            Ok(listener) => listener,
+            Err(err) => {
+                error!("API : socket non transférable à tokio ({err})");
+                return;
+            }
+        };
+        let shutdown = async move {
             loop {
-                if shutdown_requested(&state) {
+                if crate::signals::stop_requested() || stopping(&shared) {
                     break;
                 }
-                match listener.accept() {
-                    Ok((mut stream, remote)) => serve_one(&state, &mut stream, remote),
-                    Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => {
-                        thread::sleep(Duration::from_millis(100));
-                    }
-                    Err(err) => {
-                        warn!("API : accept() a échoué ({err})");
-                        thread::sleep(Duration::from_millis(200));
-                    }
-                }
+                tokio::time::sleep(Duration::from_millis(200)).await;
             }
-            debug!("API : thread terminé");
-        })
-        .context("démarrage du thread d'API")
-}
-
-fn shutdown_requested(state: &ApiState) -> bool {
-    if crate::signals::stop_requested() {
-        return true;
-    }
-    let (mutex, _cv) = &*state.shared;
-    crate::util::lock(mutex).stop
-}
-
-fn serve_one(state: &ApiState, stream: &mut TcpStream, remote: SocketAddr) {
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
-    let _ = stream.set_write_timeout(Some(Duration::from_secs(5)));
-
-    let response = match http::read_request(stream) {
-        Ok(request) => {
-            debug!("API : {:?} {} de {remote}", request.method, request.path);
-            routes::handle(state, &request, remote)
+        };
+        let served = axum::serve(
+            listener,
+            app.into_make_service_with_connect_info::<SocketAddr>(),
+        )
+        .with_graceful_shutdown(shutdown)
+        .await;
+        if let Err(err) = served {
+            warn!("API : arrêt sur erreur ({err})");
         }
-        Err(err) => Response::error(400, format!("requête invalide : {err}")),
-    };
-    if let Err(err) = http::write_response(stream, &response) {
-        debug!("API : réponse non écrite ({err:#})");
-    }
+        debug!("API : thread terminé");
+    });
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn remote_listening_requires_a_token() {
-        let addr: SocketAddr = "0.0.0.0:7654".parse().unwrap();
-        assert!(ApiConfig::new(addr, None).validate().is_err());
-        assert!(ApiConfig::new(addr, Some("jeton".to_string())).validate().is_ok());
-        let local: SocketAddr = "127.0.0.1:7654".parse().unwrap();
-        assert!(ApiConfig::new(local, None).validate().is_ok());
-    }
+/// Vrai si le superviseur a demandé l'arrêt (même drapeau que `signals`).
+fn stopping(shared: &Shared) -> bool {
+    let (mutex, _cv) = &**shared;
+    crate::util::lock(mutex).stop
 }

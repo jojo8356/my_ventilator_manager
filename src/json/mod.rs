@@ -26,4 +26,6 @@ pub use form::{from_body, parse_form, percent_decode};
 pub use value::{quoted, Json};
 
 #[cfg(test)]
+mod security_tests;
+#[cfg(test)]
 mod tests;

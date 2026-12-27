@@ -28,7 +28,10 @@ use std::io::Write;
 use std::time::{Instant, SystemTime};
 
 pub use buffer::{LogLine, CAPACITY};
-pub use format::{iso8601, level_name, level_rank, rank_from_name, short_target, LogFormat};
+pub use format::{
+    iso8601, json_line, level_name, level_rank, rank_from_name, sanitise, short_target, text_line,
+    LogFormat,
+};
 
 /// Installe le journal : niveau par défaut selon `-q`/`-v`, format demandé.
 pub fn init(format: LogFormat, quiet: bool, verbose: u8) {
@@ -58,6 +61,15 @@ pub fn init(format: LogFormat, quiet: bool, verbose: u8) {
         writeln!(buf, "{line}")
     });
     builder.init();
+}
+
+/// Ajoute une ligne au tampon circulaire sans passer par le logger.
+///
+/// Utile quand un autre composant (un test, une bibliothèque embarquée) veut
+/// exposer une information dans `GET /logs` alors que le logger global n'est pas
+/// installé : un seul point d'entrée, le même tampon.
+pub fn push(level: log::Level, target: &str, message: &str) {
+    buffer::push(level, target, message, SystemTime::now(), 0);
 }
 
 /// Les dernières lignes de journal, les plus récentes en tête.

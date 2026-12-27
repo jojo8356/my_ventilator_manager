@@ -1,61 +1,20 @@
-//! `ventilator-manager` — gestion intelligente des ventilateurs sous Linux
-//! (ThinkPad et matériel `hwmon`).
+//! Point d'entrée du binaire `ventilator-manager`.
 //!
-//! Organisation des modules :
-//!
-//! | module | rôle |
-//! |---|---|
-//! | [`cli`] | définition des arguments (clap) |
-//! | [`api`] | API interne HTTP/JSON (pilotage et lecture sans Rust) |
-//! | [`json`] | encodage/décodage JSON minimal (logs, API) |
-//! | [`logging`] | journal texte ou JSON, tampon circulaire pour `GET /logs` |
-//! | [`commands`] | implémentation des sous-commandes |
-//! | [`config`] | lecture/validation du TOML, courbes, profils |
-//! | [`sensors`] | découverte et lecture des capteurs de température |
-//! | [`devices`] | détection des ventilateurs, descripteurs réouvrables |
-//! | [`backend`] | E/S matérielles (`thinkpad_acpi`, `hwmon`, simulation) |
-//! | [`curve`] | courbes, hystérésis, pentes |
-//! | [`controller`] | fusion/lissage/anticipation → consigne PWM (logique pure) |
-//! | [`supervisor`] | threads, supervision, arrêt propre, watchdog |
-//! | [`monitor`] | affichage temps réel en lecture seule |
-//! | [`calibrate`] | mesure consigne → régime |
-//! | [`mock`] | monde simulé (tests et `--simulate`) |
-//! | [`signals`] | SIGINT/SIGTERM → arrêt propre |
-//! | [`util`] | sysfs/procfs, verrous tolérants, conversions |
-//!
-//! Tout ce qui touche au matériel est dans `backend` + `util`; tout ce qui décide
-//! est dans `curve` + `controller` (sans E/S, donc testable).
+//! Toute la logique vit dans la bibliothèque (`ventilator_manager`, voir
+//! `src/lib.rs`) : ce fichier se limite à analyser les arguments, installer la
+//! journalisation et le crochet de panique, puis traduire le résultat en code de
+//! sortie. C'est aussi ce qui rend le crate testable de l'extérieur
+//! (répertoire `tests/`).
 
-// Quelques accesseurs publics forment une API volontairement complète (tests,
-// extensions futures) sans être tous utilisés par le binaire.
-#![allow(dead_code)]
+use clap::Parser;
 
-mod api;
-mod backend;
-mod calibrate;
-mod cli;
-mod commands;
-mod config;
-mod controller;
-mod curve;
-mod devices;
-mod json;
-mod logging;
-mod mock;
-mod monitor;
-mod sensors;
-mod signals;
-mod supervisor;
-mod util;
-
-use clap::{CommandFactory, Parser};
-
-use crate::cli::Cli;
-use crate::commands::dispatch;
+use ventilator_manager::cli::Cli;
+use ventilator_manager::commands::dispatch;
+use ventilator_manager::logging;
 
 fn main() -> std::process::ExitCode {
     let cli = Cli::parse();
-    init_logging(&cli);
+    logging::init(cli.log_format, cli.quiet, cli.verbose);
 
     // Un panic ne doit jamais laisser le ventilateur en mode manuel sans le dire.
     std::panic::set_hook(Box::new(|info| {
@@ -72,43 +31,5 @@ fn main() -> std::process::ExitCode {
             log::error!("{err:#}");
             std::process::ExitCode::FAILURE
         }
-    }
-}
-
-fn init_logging(cli: &Cli) {
-    logging::init(cli.log_format, cli.quiet, cli.verbose);
-}
-
-/// Rend visible pour les tests l'inventaire de détection sans toucher au matériel.
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use std::sync::Arc;
-
-    use crate::config::Config;
-    use crate::devices::DeviceSpec;
-    use crate::sensors::SensorSet;
-    use crate::supervisor::Plan;
-
-    #[test]
-    fn cli_is_well_formed() {
-        // Vérifie que clap lui-même est cohérent (arguments, conflits).
-        Cli::command().debug_assert();
-    }
-
-    #[test]
-    fn simulate_plan_is_buildable() {
-        let sensors = Arc::new(SensorSet::mock());
-        let specs = vec![DeviceSpec::Mock { channel: 1 }];
-        let plan = Plan::build(
-            Config::builtin().expect("config"),
-            specs,
-            sensors,
-            true,
-            true,
-            None,
-        )
-        .expect("plan simulé");
-        assert_eq!(plan.policies.len(), 1);
     }
 }

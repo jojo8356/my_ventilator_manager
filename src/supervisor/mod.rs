@@ -45,7 +45,10 @@ mod telemetry;
 pub use options::RunOptions;
 pub use plan::{Group, Plan};
 pub use run::run;
-pub(crate) use shared::{manual_for, new_shared, set_manual, Manual, Sample, Shared, SharedState};
+/// État partagé et consigne manuelle : exposés publiquement pour que la
+/// bibliothèque (et ses tests d'intégration) puissent construire un superviseur
+/// simulé et vérifier ce que l'API a réellement écrit.
+pub use shared::{manual_for, new_shared, set_manual, Manual, Sample, Shared, SharedState};
 pub use telemetry::FanTel;
 
 pub(crate) use actuator::{spawn_actuator, ActuatorContext};
@@ -59,5 +62,7 @@ pub(crate) use session::Session;
 pub(crate) use startup::log_startup;
 pub(crate) use telemetry::log_stats;
 
+#[cfg(test)]
+mod manual_tests;
 #[cfg(test)]
 mod tests;

@@ -65,8 +65,31 @@ pub fn text_line(level: Level, target: &str, message: &str, at: SystemTime) -> S
         hhmmss_ms(at),
         level_name(level),
         short_target(target),
-        message
+        sanitise(message)
     )
+}
+
+/// Ramène un message sur **une** ligne.
+///
+/// Sans cela, un message contenant `\n` (un nom de dispositif lu dans sysfs, une
+/// valeur reçue par l'API…) fabriquerait une fausse entrée de journal — la
+/// classique « log forging », qui permet de maquiller une panne en événement
+/// bénin. Les caractères de contrôle sont donc échappés, pas supprimés : on
+/// garde l'information, on perd la mise en forme.
+pub fn sanitise(message: &str) -> String {
+    let mut out = String::with_capacity(message.len());
+    for character in message.chars() {
+        match character {
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            other if other.is_control() => {
+                out.push_str(&format!("\\u{{{:04x}}}", other as u32));
+            }
+            other => out.push(other),
+        }
+    }
+    out
 }
 
 /// Ligne JSON : `{"ts":…,"level":…,"target":…,"msg":…,"uptime_ms":…}`.

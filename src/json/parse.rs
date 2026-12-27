@@ -8,7 +8,7 @@ use anyhow::{bail, Result};
 
 use super::fields::Scalar;
 
-struct Cursor<'a> {
+pub(super) struct Cursor<'a> {
     bytes: &'a [u8],
     pos: usize,
 }

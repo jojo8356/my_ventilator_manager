@@ -81,15 +81,28 @@ fn cmd_run(
         max_restarts: max_restarts.unwrap_or(general.max_restarts),
         restart_backoff: Duration::from_millis(general.restart_backoff_ms),
         listen,
-        api_token: cli.api_token.clone(),
+        api_token: resolve_token(cli)?,
     };
 
     supervisor::run(plan, options)?;
     Ok(std::process::ExitCode::SUCCESS)
 }
 
+/// Jeton effectif de l'API : `--api-token`, sinon le contenu de
+/// `--api-token-file` (les deux sont exclusifs, clap s'en charge).
+fn resolve_token(cli: &Cli) -> Result<Option<String>> {
+    if let Some(token) = &cli.api_token {
+        return Ok(Some(token.clone()));
+    }
+    match &cli.api_token_file {
+        Some(path) => Ok(Some(crate::api::token::load(path)?)),
+        None => Ok(None),
+    }
+}
+
 /// `--listen` : `127.0.0.1:7654`, `[::1]:7654`, ou un simple numéro de port.
 fn parse_listen(text: &str) -> Result<SocketAddr> {
+    let text = text.trim();
     if let Ok(addr) = text.parse::<SocketAddr>() {
         return Ok(addr);
     }
@@ -98,6 +111,9 @@ fn parse_listen(text: &str) -> Result<SocketAddr> {
     }
     bail!("adresse d'écoute invalide « {text} » (attendu : 127.0.0.1:7654, [::1]:7654 ou 7654)")
 }
+
+#[cfg(test)]
+mod run_tests;
 
 // ---------------------------------------------------------------------------
 // calibrate

@@ -181,5 +181,9 @@ pub fn curve_names(state: &ApiState) -> Result<Vec<String>> {
 
 /// Utilisé par `GET /curves` pour refuser un nom inconnu avec un message utile.
 pub fn unknown_curve(name: &str, known: &[String]) -> String {
-    format!("courbe « {name} » inconnue (disponibles : {})", known.join(", "))
+    format!(
+        "courbe « {} » inconnue (disponibles : {})",
+        super::limits::clipped(name),
+        known.join(", ")
+    )
 }

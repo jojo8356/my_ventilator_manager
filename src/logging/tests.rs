@@ -72,3 +72,60 @@ fn lines_are_filtered_and_ordered() {
     buffer::clear();
     assert!(buffer::recent(10, 5).is_empty());
 }
+
+#[test]
+fn messages_cannot_forge_log_lines() {
+    // Injection de journal : un message contenant un saut de ligne ne doit pas
+    // pouvoir fabriquer une fausse entrée (« log forging »).
+    let line = text_line(Level::Info, "supervisor::run", "ok\nERROR faux incident", UNIX_EPOCH);
+    assert!(!line.contains('\n'), "ligne multi-lignes : {line}");
+    assert!(line.contains("\\n"), "{line}");
+    assert_eq!(sanitise("a\tb\u{7}c"), "a\\tb\\u{0007}c");
+}
+
+#[test]
+fn json_lines_stay_valid_json_for_hostile_messages() {
+    let line = json_line(
+        Level::Warn,
+        "api::write",
+        "msg \"avec\" des \\ et \ndes sauts",
+        UNIX_EPOCH,
+        12,
+    );
+    assert!(!line.contains('\n'), "{line}");
+    let value: serde_json::Value = serde_json::from_str(&line).expect("JSON valide");
+    assert_eq!(value["level"], "warn");
+    assert_eq!(value["target"], "api::write");
+    assert_eq!(value["uptime_ms"], 12);
+    assert!(value["msg"].as_str().expect("msg").contains("des sauts"));
+}
+
+#[test]
+fn level_names_are_mapped_both_ways() {
+    assert_eq!(rank_from_name("WARN"), Some(2));
+    assert_eq!(rank_from_name("warning"), Some(2));
+    assert_eq!(rank_from_name("nawak"), None);
+    assert_eq!(rank_from_name(""), None);
+}
+
+#[test]
+fn the_buffer_never_grows_past_its_capacity() {
+    buffer::clear();
+    for index in 0..(CAPACITY + 50) {
+        buffer::push(Level::Info, "test", &format!("ligne {index}"), UNIX_EPOCH, index as u64);
+    }
+    assert_eq!(buffer::len(), CAPACITY);
+    assert_eq!(buffer::recent(3, 5).len(), 3);
+    // Les plus anciennes ont été évincées (les tests tournent en parallèle et
+    // peuvent ajouter des lignes : on n'exige donc pas un contenu exact).
+    let kept = buffer::recent(CAPACITY, 5);
+    assert!(
+        kept.iter().all(|line| line.message != "ligne 0"),
+        "la première ligne n'a pas été évincée"
+    );
+    assert!(
+        kept.iter().any(|line| line.message == format!("ligne {}", CAPACITY + 49)),
+        "la dernière ligne n'est pas en tampon"
+    );
+    buffer::clear();
+}

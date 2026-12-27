@@ -1,0 +1,96 @@
+name: CI
+
+# Intégration continue : compilation, tests, lint, documentation et audit des
+# dépendances. Les étapes *bloquantes* sont celles dont l'échec est toujours un
+# vrai défaut (tests, lint de correction, doc). Le formatage, le lint de style et
+# la MSRV sont **informatifs** tant que la base n'a pas été passée une première
+# fois en `cargo fmt` / `cargo clippy` : voir docs/testing.md.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (${{ matrix.rust }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        rust: [stable, beta]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ matrix.rust }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Compilation de toutes les cibles
+        run: cargo build --all-targets --verbose
+      - name: Tests unitaires et d'intégration
+        run: cargo test --all-targets --verbose
+      - name: Documentation testée
+        run: cargo test --doc
+
+  msrv:
+    name: MSRV (1.75)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.75.0
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --all-targets
+
+  clippy:
+    name: Clippy (correction)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Lint bloquant (correction et code suspect)
+        run: cargo clippy --all-targets -- -D clippy::correctness -D clippy::suspicious
+      - name: Lint informatif (style)
+        continue-on-error: true
+        run: cargo clippy --all-targets -- -W clippy::pedantic -W clippy::nursery
+
+  format:
+    name: Formatage (informatif)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --all -- --check
+
+  docs:
+    name: Documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo doc --no-deps --document-private-items
+
+  audit:
+    name: Audit des dépendances (informatif)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rustsec/audit-check@v1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}

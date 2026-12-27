@@ -22,6 +22,12 @@ extern "C" fn on_signal(_sig: i32) {
 }
 
 /// Installe les handlers SIGINT et SIGTERM. Idempotent.
+///
+/// Seule dérogation à `#![deny(unsafe_code)]` avec [`crate::util::is_root`] : le
+/// handler ne fait que `store` d'un `AtomicBool`, opération async-signal-safe,
+/// sans allocation ni verrou (un verrou dans un handler de signal provoquerait un
+/// interblocage).
+#[allow(unsafe_code)]
 pub fn install() {
     // Les erreurs de `signal(2)` sont improbables ; on ignore volontairement le
     // code retour, l'arrêt restant possible par SIGKILL (le watchdog du noyau
