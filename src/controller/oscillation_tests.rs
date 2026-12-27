@@ -49,6 +49,9 @@ fn flapping_after_five_reversals() {
     // La plage, pas l'instant : le yo-yo couvre 48 à 58 °C.
     assert_eq!(seen[0].1.temp_min, 48.0);
     assert_eq!(seen[0].1.temp_max, 58.0);
+    // Les deux crans en cause, ce que l'utilisateur doit élargir.
+    assert_eq!(seen[0].1.pwm_a, 0);
+    assert_eq!(seen[0].1.pwm_b, 36);
 }
 
 #[test]
