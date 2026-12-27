@@ -15,12 +15,16 @@ pub const MIN_REVERSALS: usize = 5;
 pub const COOLDOWN_MS: u64 = 600_000;
 
 /// Constat de yo-yo, prêt à être journalisé.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Oscillation {
     /// Changements de sens constatés dans la fenêtre.
     pub reversals: usize,
     /// Largeur de la fenêtre, en secondes.
     pub window_s: u64,
+    /// Température la plus basse vue dans la fenêtre.
+    pub temp_min: f32,
+    /// Température la plus haute vue dans la fenêtre.
+    pub temp_max: f32,
 }
 
 /// Compte les changements de sens d'une consigne, fenêtre glissante grossière.
@@ -35,6 +39,8 @@ pub struct OscillationWatch {
     reversals: usize,
     window_start_ms: u64,
     warned_at_ms: Option<u64>,
+    temp_min: f32,
+    temp_max: f32,
 }
 
 impl OscillationWatch {
@@ -42,26 +48,37 @@ impl OscillationWatch {
         Self::default()
     }
 
-    /// Observe la consigne du cycle. Renvoie un constat au plus une fois par
-    /// `COOLDOWN_MS`, et seulement si `MIN_REVERSALS` bascules ont eu lieu dans
-    /// la fenêtre courante.
-    pub fn observe(&mut self, pwm: u8, now_ms: u64) -> Option<Oscillation> {
+    /// Observe la consigne et la température du cycle. Renvoie un constat au
+    /// plus une fois par `COOLDOWN_MS`, et seulement si `MIN_REVERSALS` bascules
+    /// ont eu lieu dans la fenêtre courante.
+    ///
+    /// La température est suivie sur la même fenêtre : c'est la *plage* où la
+    /// consigne va et vient qui explique le diagnostic, pas la valeur d'un
+    /// instant — annoncer « à 49 °C » alors que l'alternance couvre 48 à 58 °C
+    /// ferait croire à un faux positif.
+    pub fn observe(&mut self, pwm: u8, temp_c: f32, now_ms: u64) -> Option<Oscillation> {
         let previous = match self.last_pwm {
             Some(previous) => previous,
             None => {
                 self.last_pwm = Some(pwm);
                 self.window_start_ms = now_ms;
+                self.temp_min = temp_c;
+                self.temp_max = temp_c;
                 return None;
             }
         };
+        if now_ms.saturating_sub(self.window_start_ms) > WINDOW_MS {
+            self.window_start_ms = now_ms;
+            self.reversals = 0;
+            self.temp_min = temp_c;
+            self.temp_max = temp_c;
+        }
+        self.temp_min = self.temp_min.min(temp_c);
+        self.temp_max = self.temp_max.max(temp_c);
         if pwm == previous {
             return None;
         }
         self.last_pwm = Some(pwm);
-        if now_ms.saturating_sub(self.window_start_ms) > WINDOW_MS {
-            self.window_start_ms = now_ms;
-            self.reversals = 0;
-        }
         let direction = if pwm > previous { 1 } else { -1 };
         if self.direction != 0 && direction != self.direction {
             self.reversals = self.reversals.saturating_add(1);
@@ -81,6 +98,8 @@ impl OscillationWatch {
         Some(Oscillation {
             reversals: MIN_REVERSALS,
             window_s: WINDOW_MS / 1_000,
+            temp_min: self.temp_min,
+            temp_max: self.temp_max,
         })
     }
 }
