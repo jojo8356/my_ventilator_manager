@@ -122,7 +122,11 @@ pub fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 /// `Condvar::wait_timeout` qui ignore lui aussi l'empoisonnement.
-pub fn wait_timeout<T>(cv: &Condvar, guard: MutexGuard<'_, T>, d: Duration) -> MutexGuard<'_, T> {
+pub fn wait_timeout<'a, T>(
+    cv: &Condvar,
+    guard: MutexGuard<'a, T>,
+    d: Duration,
+) -> MutexGuard<'a, T> {
     match cv.wait_timeout(guard, d) {
         Ok((g, _)) => g,
         Err(poisoned) => poisoned.into_inner().0,

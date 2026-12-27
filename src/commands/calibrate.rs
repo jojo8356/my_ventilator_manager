@@ -27,11 +27,11 @@ pub(crate) fn cmd_calibrate(cli: &Cli, dwell: f64, max_temp: f32) -> Result<std:
     }
     signals::install();
 
-    let options = calibrate::CalibrateOptions {
+    let options = crate::calibrate::CalibrateOptions {
         dwell: Duration::from_secs_f64(dwell.max(3.0)),
         max_temp: max_temp.clamp(60.0, 100.0),
     };
-    calibrate::run(&specs, &sensors, &options)?;
+    crate::calibrate::run(&specs, &sensors, &options)?;
     Ok(std::process::ExitCode::SUCCESS)
 }
 

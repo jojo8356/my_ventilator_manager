@@ -27,7 +27,7 @@ use super::*;
 
     #[test]
     fn mock_backend_roundtrip() {
-        mock::reset();
+        crate::mock::reset();
         let mut fan = MockFan::new(1);
         fan.set_pwm(200).expect("pwm");
         assert_eq!(fan.read_mode().expect("mode"), FanMode::Manual);

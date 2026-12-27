@@ -17,7 +17,7 @@ use crate::supervisor::{Plan, RunOptions};
 
 pub(crate) fn cmd_gen_config(path: Option<PathBuf>, force: bool) -> Result<std::process::ExitCode> {
     let target = util::expand_tilde(
-        path.unwrap_or_else(|| PathBuf::from(config::SYSTEM_CONFIG)),
+        path.unwrap_or_else(|| PathBuf::from(crate::config::SYSTEM_CONFIG)),
     );
     if target.exists() && !force {
         bail!(
@@ -31,7 +31,7 @@ pub(crate) fn cmd_gen_config(path: Option<PathBuf>, force: bool) -> Result<std::
                 .with_context(|| format!("création de {}", parent.display()))?;
         }
     }
-    std::fs::write(&target, config::BUILTIN_TOML)
+    std::fs::write(&target, crate::config::BUILTIN_TOML)
         .with_context(|| format!("écriture de {}", target.display()))?;
     println!("configuration écrite dans {}", target.display());
     Ok(std::process::ExitCode::SUCCESS)

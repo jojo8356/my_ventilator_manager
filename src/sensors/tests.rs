@@ -2,6 +2,7 @@
 #![allow(unused_imports)]
 
 use super::*;
+use std::path::PathBuf;
 
     fn fake(id: &str, chip: &str, label: &str) -> TempSensor {
         TempSensor {

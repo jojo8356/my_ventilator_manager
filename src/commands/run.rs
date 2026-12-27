@@ -84,7 +84,7 @@ pub(crate) fn cmd_run(
         api_token: resolve_token(cli)?,
     };
 
-    supervisor::run(plan, options)?;
+    crate::supervisor::run(plan, options)?;
     Ok(std::process::ExitCode::SUCCESS)
 }
 

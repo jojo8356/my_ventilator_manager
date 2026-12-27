@@ -3,6 +3,8 @@
 
 use super::*;
 use crate::config::FanCfg;
+use crate::config::ResolvedFan;
+use crate::curve;
 use crate::curve::builtin;
 
     fn policy() -> Policy {

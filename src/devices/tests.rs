@@ -2,6 +2,7 @@
 #![allow(unused_imports)]
 
 use super::*;
+use std::path::{Path, PathBuf};
 
     #[test]
     fn spec_ids_are_stable() {

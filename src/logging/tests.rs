@@ -48,7 +48,6 @@ fn level_names_map_both_ways() {
 }
 
 use super::*;
-use std::time::UNIX_EPOCH;
 
 #[test]
 fn lines_are_filtered_and_ordered() {

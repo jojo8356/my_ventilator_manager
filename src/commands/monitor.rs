@@ -32,7 +32,7 @@ pub(crate) fn cmd_monitor(
         json: cli.json,
         clear: !no_clear,
     };
-    monitor::run(&sensors, &specs, &options)?;
+    crate::monitor::run(&sensors, &specs, &options)?;
     Ok(std::process::ExitCode::SUCCESS)
 }
 

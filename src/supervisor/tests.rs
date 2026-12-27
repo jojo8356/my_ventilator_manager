@@ -2,6 +2,10 @@
 #![allow(unused_imports)]
 
 use super::*;
+use std::sync::Arc;
+use crate::config::Config;
+use crate::devices::DeviceSpec;
+use crate::sensors::SensorSet;
 
     fn simulate_plan(dry_run: bool) -> Plan {
         let config = Config::builtin().expect("config");
