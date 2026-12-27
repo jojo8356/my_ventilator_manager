@@ -17,7 +17,7 @@ pub struct CurveCfg {
 }
 
 impl CurveCfg {
-    fn to_curve(&self, name: &str) -> Result<Curve> {
+    pub(crate) fn to_curve(&self, name: &str) -> Result<Curve> {
         let mut levels = Vec::with_capacity(self.levels.len());
         for (i, row) in self.levels.iter().enumerate() {
             if row.len() != 3 {

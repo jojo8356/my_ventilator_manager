@@ -15,7 +15,7 @@ use crate::monitor::MonitorOptions;
 use crate::sensors::SensorSet;
 use crate::supervisor::{Plan, RunOptions};
 
-fn cmd_monitor(
+pub(crate) fn cmd_monitor(
     cli: &Cli,
     interval: f64,
     samples: Option<u64>,

@@ -15,7 +15,7 @@ use crate::monitor::MonitorOptions;
 use crate::sensors::SensorSet;
 use crate::supervisor::{Plan, RunOptions};
 
-fn cmd_check(cli: &Cli) -> Result<std::process::ExitCode> {
+pub(crate) fn cmd_check(cli: &Cli) -> Result<std::process::ExitCode> {
     let mut checks: Vec<(bool, String)> = Vec::new();
 
     checks.push((util::is_root(), "privilèges root (écriture sysfs/procfs)".to_string()));

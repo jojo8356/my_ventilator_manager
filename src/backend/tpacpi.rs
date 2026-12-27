@@ -8,6 +8,7 @@ use crate::curve;
 use crate::mock;
 use crate::util;
 
+#[derive(Clone, Debug, Default)]
 pub struct TpacpiState {
     pub status: String,
     pub speed: Option<u32>,
@@ -27,8 +28,8 @@ impl TpacpiState {
 
 /// Ventilateur piloté par `thinkpad_acpi` via son interface procfs.
 pub struct TpacpiFan {
-    id: String,
-    path: PathBuf,
+    pub(crate) id: String,
+    pub(crate) path: PathBuf,
 }
 
 impl TpacpiFan {

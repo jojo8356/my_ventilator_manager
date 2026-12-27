@@ -10,7 +10,9 @@ use crate::util;
 /// Ensemble des capteurs détectés au démarrage.
 #[derive(Clone, Debug, Default)]
 pub struct SensorSet {
-    sensors: Vec<TempSensor>,
+    /// `pub(crate)` : les accesseurs sont répartis dans `basic`, `load` et
+    /// `select` (un fichier par famille de méthodes).
+    pub(crate) sensors: Vec<TempSensor>,
 }
 
 impl SensorSet {

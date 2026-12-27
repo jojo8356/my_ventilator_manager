@@ -14,15 +14,17 @@ use crate::util;
 // ---------------------------------------------------------------------------
 
 /// Ventilateur piloté par un attribut `pwmN` du sous-système hwmon.
+/// Les champs sont `pub(crate)` : l'implémentation du contrat `FanBackend` vit
+/// dans `hwmon_fan.rs` (découpage des fichiers), donc dans un autre module.
 pub struct HwmonFan {
-    id: String,
-    chip: String,
-    pwm_path: PathBuf,
-    enable_path: Option<PathBuf>,
-    rpm_path: Option<PathBuf>,
-    max_pwm: u8,
-    watchdog_path: Option<PathBuf>,
-    is_thinkpad: bool,
+    pub(crate) id: String,
+    pub(crate) chip: String,
+    pub(crate) pwm_path: PathBuf,
+    pub(crate) enable_path: Option<PathBuf>,
+    pub(crate) rpm_path: Option<PathBuf>,
+    pub(crate) max_pwm: u8,
+    pub(crate) watchdog_path: Option<PathBuf>,
+    pub(crate) is_thinkpad: bool,
 }
 
 impl HwmonFan {
@@ -79,7 +81,7 @@ impl HwmonFan {
         })
     }
 
-    fn set_enable(&mut self, value: &str) -> Result<()> {
+    pub(crate) fn set_enable(&mut self, value: &str) -> Result<()> {
         match &self.enable_path {
             Some(p) => util::write_value(p, value),
             None => Ok(()),

@@ -15,7 +15,7 @@ use crate::monitor::MonitorOptions;
 use crate::sensors::SensorSet;
 use crate::supervisor::{Plan, RunOptions};
 
-fn cmd_gen_config(path: Option<PathBuf>, force: bool) -> Result<std::process::ExitCode> {
+pub(crate) fn cmd_gen_config(path: Option<PathBuf>, force: bool) -> Result<std::process::ExitCode> {
     let target = util::expand_tilde(
         path.unwrap_or_else(|| PathBuf::from(config::SYSTEM_CONFIG)),
     );

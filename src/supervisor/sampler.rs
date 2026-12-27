@@ -17,7 +17,7 @@ use crate::signals;
 use crate::util;
 use crate::mock;
 
-fn spawn_sampler(
+pub(crate) fn spawn_sampler(
     sensors: Arc<SensorSet>,
     shared: Shared,
     interval: Duration,

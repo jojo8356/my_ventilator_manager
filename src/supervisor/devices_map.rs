@@ -18,7 +18,7 @@ use crate::util;
 use crate::mock;
 
 /// Associe chaque ventilateur de la configuration à un backend détecté.
-fn map_devices(config: &Config, specs: &[DeviceSpec]) -> Result<Vec<DeviceSpec>> {
+pub(crate) fn map_devices(config: &Config, specs: &[DeviceSpec]) -> Result<Vec<DeviceSpec>> {
     if specs.is_empty() {
         bail!("aucun backend de ventilation détecté");
     }

@@ -16,7 +16,7 @@ use crate::sensors::SensorSet;
 use crate::supervisor::{Plan, RunOptions};
 
 /// Exécute la sous-commande demandée.
-fn dispatch(cli: &Cli) -> Result<std::process::ExitCode> {
+pub fn dispatch(cli: &Cli) -> Result<std::process::ExitCode> {
     match &cli.command {
         Command::List => cmd_list(cli),
         Command::Monitor {

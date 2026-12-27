@@ -82,7 +82,7 @@ impl Default for FanTel {
     }
 }
 
-fn log_stats(plan: &Plan, tel: &[FanTel]) {
+pub(crate) fn log_stats(plan: &Plan, tel: &[FanTel]) {
     for (index, policy) in plan.policies.iter().enumerate() {
         let t = &tel[index];
         info!(

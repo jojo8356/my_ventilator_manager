@@ -17,7 +17,6 @@ mod run;
 mod suggest;
 
 pub use run::{run, CalibrateOptions};
-pub(crate) use run::cpu_temp;
 pub(crate) use suggest::{sanitize, suggest_levels};
 
 #[cfg(test)]

@@ -82,12 +82,12 @@ impl SharedState {
 
 pub type Shared = Arc<(Mutex<SharedState>, Condvar)>;
 
-pub(crate) fn new_shared(fans: usize) -> Shared {
+pub fn new_shared(fans: usize) -> Shared {
     Arc::new((Mutex::new(SharedState::new(fans)), Condvar::new()))
 }
 
 /// Impose ou lève une consigne manuelle, et réveille les actionneurs qui dorment.
-pub(crate) fn set_manual(shared: &Shared, fan: usize, value: Option<Manual>) {
+pub fn set_manual(shared: &Shared, fan: usize, value: Option<Manual>) {
     let (mutex, cv) = &**shared;
     let mut state = util::lock(mutex);
     if let Some(slot) = state.manual.get_mut(fan) {
@@ -98,7 +98,7 @@ pub(crate) fn set_manual(shared: &Shared, fan: usize, value: Option<Manual>) {
 }
 
 /// Consigne manuelle active d'un ventilateur ; purge au passage les expirées.
-pub(crate) fn manual_for(shared: &Shared, fan: usize) -> Option<Manual> {
+pub fn manual_for(shared: &Shared, fan: usize) -> Option<Manual> {
     let (mutex, cv) = &**shared;
     let mut state = util::lock(mutex);
     let command = state.manual.get(fan).copied().flatten()?;

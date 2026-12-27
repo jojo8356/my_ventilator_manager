@@ -17,15 +17,18 @@ use crate::signals;
 use crate::util;
 use crate::mock;
 
+/// Contexte d'un actionneur. Champs `pub(crate)` : il est construit par
+/// `supervisor::session` et lu par `supervisor::actuator_loop`, deux modules
+/// distincts depuis le découpage en fichiers.
 pub(crate) struct ActuatorContext {
-    group: Group,
-    policies: Arc<Vec<Policy>>,
-    specs: Arc<Vec<DeviceSpec>>,
-    tel: Arc<Vec<FanTel>>,
-    shared: Shared,
+    pub(crate) group: Group,
+    pub(crate) policies: Arc<Vec<Policy>>,
+    pub(crate) specs: Arc<Vec<DeviceSpec>>,
+    pub(crate) tel: Arc<Vec<FanTel>>,
+    pub(crate) shared: Shared,
     /// `--dry-run`, basculable à chaud par `POST /dry-run`.
-    dry_run: Arc<AtomicBool>,
-    refresh: Duration,
+    pub(crate) dry_run: Arc<AtomicBool>,
+    pub(crate) refresh: Duration,
 }
 
 pub(crate) fn spawn_actuator(context: ActuatorContext) -> Result<JoinHandle<()>> {

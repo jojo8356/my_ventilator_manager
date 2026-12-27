@@ -15,7 +15,7 @@ use crate::monitor::MonitorOptions;
 use crate::sensors::SensorSet;
 use crate::supervisor::{Plan, RunOptions};
 
-fn cmd_list(cli: &Cli) -> Result<std::process::ExitCode> {
+pub(crate) fn cmd_list(cli: &Cli) -> Result<std::process::ExitCode> {
     let cfg = load_config(cli)?;
     let sensors = discover_sensors(cli);
 

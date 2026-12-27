@@ -15,7 +15,7 @@ use crate::monitor::MonitorOptions;
 use crate::sensors::SensorSet;
 use crate::supervisor::{Plan, RunOptions};
 
-fn cmd_restore(cli: &Cli) -> Result<std::process::ExitCode> {
+pub(crate) fn cmd_restore(cli: &Cli) -> Result<std::process::ExitCode> {
     let cfg = Config::load(cli.config.as_deref())?.0;
     let specs = devices::detect_devices(cfg.backend.kind, cli.simulate)?;
     let mut restored = 0usize;

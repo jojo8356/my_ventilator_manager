@@ -26,7 +26,7 @@ pub(crate) use crate::{devices, signals, util};
 pub(crate) use calibrate::cmd_calibrate;
 pub(crate) use check::cmd_check;
 pub(crate) use common::{discover_sensors, load_config};
-pub(crate) use dispatch::dispatch;
+pub use dispatch::dispatch;
 pub(crate) use gen_config::cmd_gen_config;
 pub(crate) use list::cmd_list;
 pub(crate) use monitor::cmd_monitor;

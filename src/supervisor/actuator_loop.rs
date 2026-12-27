@@ -17,7 +17,7 @@ use crate::signals;
 use crate::util;
 use crate::mock;
 
-fn actuator_main(context: &ActuatorContext) -> Result<()> {
+pub(crate) fn actuator_main(context: &ActuatorContext) -> Result<()> {
     // 1. Ouvrir les backends du groupe (une seule fois par thread).
     let mut backends: Vec<Box<dyn FanBackend>> = Vec::new();
     for &fan in &context.group.fans {
