@@ -1,6 +1,6 @@
 //! Tests du superviseur : construction du plan et regroupement des threads.
-use super::*;
 use super::run::{restore_on_exit, watchdog_seconds};
+use super::*;
 use crate::config::Config;
 use crate::devices::DeviceSpec;
 use crate::sensors::SensorSet;
