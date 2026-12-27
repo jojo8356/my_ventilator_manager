@@ -61,7 +61,7 @@ remplissent) et le drapeau d'arrêt (remis à zéro par `signals::reset`).
 | `test` (stable, beta) | oui | compilation, tests, doc testée |
 | `clippy` (correction) | oui | `clippy::correctness`, `clippy::suspicious` |
 | `docs` | oui | `cargo doc --document-private-items` |
-| `msrv` (1.75) | non | vérifie la version minimale annoncée |
+| `msrv` (1.85) | non | compile avec la version annoncée dans `Cargo.toml` |
 | `format` | non | `cargo fmt --check` |
 | `audit` | non | `cargo audit` sur les dépendances |
 

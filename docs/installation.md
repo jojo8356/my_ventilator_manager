@@ -2,7 +2,7 @@
 
 ## 1. Prérequis
 
-* Rust ≥ 1.75 (paquet `rustup` ou `cargo` de Debian) — uniquement pour compiler ;
+* Rust ≥ 1.85 (paquet `rustup` ou `cargo` de Debian) — uniquement pour compiler ;
 * `lm-sensors` (facultatif, pour `sensors`) ;
 * le module noyau `thinkpad_acpi` avec `fan_control=1` ;
 * les droits root pour l'exécution (écriture de `/sys/class/hwmon/*/pwm*` et

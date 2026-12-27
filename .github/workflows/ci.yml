@@ -2,9 +2,10 @@ name: CI
 
 # Intégration continue : compilation, tests, lint, documentation et audit des
 # dépendances. Les étapes *bloquantes* sont celles dont l'échec est toujours un
-# vrai défaut (tests, lint de correction, doc). Le formatage, le lint de style et
-# la MSRV sont **informatifs** tant que la base n'a pas été passée une première
-# fois en `cargo fmt` / `cargo clippy` : voir docs/testing.md.
+# vrai défaut (tests, lint de correction, doc). Le formatage et le lint de style
+# restent **informatifs** ; le job `msrv` ne bloque pas non plus : il vérifie que
+# la version annoncée dans `Cargo.toml` compile encore, pour que le chiffre ne
+# soit pas une promesse en l'air. Voir docs/testing.md.
 
 on:
   push:
@@ -41,14 +42,17 @@ jobs:
         run: cargo test --doc
 
   msrv:
-    name: MSRV (1.75)
+    name: MSRV (1.85)
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@1.75.0
+      - uses: dtolnay/rust-toolchain@1.85.0
       - uses: Swatinem/rust-cache@v2
-      - run: cargo build --all-targets
+      - name: Version testée
+        run: rustc -V
+      - name: Compilation avec la version annoncée
+        run: cargo build --all-targets
 
   clippy:
     name: Clippy (correction)
