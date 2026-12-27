@@ -7,6 +7,9 @@
 //! ventilateur s'arrête, la température monte de plusieurs degrés, il repart,
 //! elle retombe — et la bande d'hystérésis est franchie à chaque fois.
 
+use super::band::{self, Swing};
+use crate::curve::Curve;
+
 /// Durée de la fenêtre d'observation.
 pub const WINDOW_MS: u64 = 120_000;
 /// Nombre de changements de sens qui dénonce un yo-yo.
@@ -45,6 +48,7 @@ pub struct OscillationWatch {
     warned_at_ms: Option<u64>,
     temp_min: f32,
     temp_max: f32,
+    swings: Vec<Swing>,
 }
 
 impl OscillationWatch {
@@ -104,6 +108,17 @@ impl OscillationWatch {
         } else {
             (pwm, previous)
         };
+        // La mesure n'est prise que sur une oscillation *confirmée* : cinq
+        // bascules en deux minutes. Un pic de charge ne produit qu'un seul
+        // changement de sens — l'attribuer à la courbe ferait élargir la bande
+        // à cause d'une compilation, constaté sur le T560 (8,5 °C mesurés
+        // pendant une montée en charge, sans aucune oscillation).
+        band::record(
+            &mut self.swings,
+            pwm_a,
+            pwm_b,
+            self.temp_max - self.temp_min,
+        );
         Some(Oscillation {
             reversals: MIN_REVERSALS,
             window_s: WINDOW_MS / 1_000,
@@ -112,5 +127,15 @@ impl OscillationWatch {
             pwm_a,
             pwm_b,
         })
+    }
+
+    /// Amplitude retenue pour chaque frontière ayant oscillé.
+    pub fn swings(&self) -> &[Swing] {
+        &self.swings
+    }
+
+    /// Propose d'élargir `down` des frontières qui oscillent. Voir `band`.
+    pub fn suggestions(&self, curve: &Curve) -> Vec<band::Suggestion> {
+        band::suggestions(&self.swings, curve)
     }
 }

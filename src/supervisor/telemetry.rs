@@ -91,7 +91,7 @@ pub(crate) fn log_stats(plan: &Plan, tel: &[FanTel]) {
 }
 
 /// Propose, en fin d'exécution, d'élargir les bandes que la machine a montrées
-/// trop étroites. Mesure dans `controller::swing` ; ici, seulement le journal.
+/// trop étroites. La mesure vit dans `controller::oscillation` ; ici, le journal.
 pub(crate) fn log_curve_suggestions(
     fans: &[usize],
     policies: &[controller::Policy],
@@ -99,12 +99,18 @@ pub(crate) fn log_curve_suggestions(
 ) {
     for (slot, &fan) in fans.iter().enumerate() {
         let policy = &policies[fan];
-        for s in runtimes[slot].swing.suggestions(&policy.curve) {
+        for s in runtimes[slot].oscillation.suggestions(&policy.curve) {
             info!(
-                "« {} » : cran {} <> {} mesuré à {:.1} °C sur {} bascules — `down` proposé {:.0} °C \
-                 (actuel {:.0} °C, montée à {:.0} °C)",
-                policy.fan_name, s.pwm_a, s.pwm_b, s.amplitude_c, s.samples, s.down_suggested,
-                s.down_current, s.up
+                "« {} » : cran {} <> {} oscillant sur {:.1} °C ({} constat(s)) — `down` proposé \
+                 {:.0} °C (actuel {:.0} °C, montée à {:.0} °C)",
+                policy.fan_name,
+                s.pwm_a,
+                s.pwm_b,
+                s.amplitude_c,
+                s.samples,
+                s.down_suggested,
+                s.down_current,
+                s.up
             );
         }
     }

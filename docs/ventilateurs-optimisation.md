@@ -257,31 +257,30 @@ anticipation_s = 0  # ou 1.0 si les pics de charge sont francs
 ### Auto-réglage : mesurer l'amplitude au lieu de la deviner
 
 Tout le réglage ci-dessus se déduit d'une seule grandeur : **de combien la
-température voyage entre deux bascules**. Le programme la mesure lui-même.
+température voyage pendant l'oscillation**. Le programme la mesure — mais
+seulement quand l'oscillation est *confirmée*, c'est-à-dire quand il a compté
+cinq changements de sens en deux minutes au même endroit de la courbe.
 
-À chaque changement de sens de la consigne, il compare la température à celle de
-la bascule précédente et attribue l'écart à la frontière concernée. En fin
-d'exécution, chaque frontière vue au moins trois fois avec une amplitude
-supérieure à sa bande est proposée :
+Ce n'est pas une précaution de principe. Une première version mesurait l'écart
+entre deux changements de sens sans exiger cette confirmation, et un relevé réel
+de dix minutes sur le T560 lui a donné tort : une compilation a fait monter la
+machine de 46 à 67 °C puis redescendre — un seul changement de sens, 8,5 °C
+parcourus — et le programme a proposé `down = 49 °C` au lieu de 57. Élargir une
+bande de 11 °C sur les traces d'une compilation est exactement ce qu'un réglage
+ne doit pas faire.
+
+En fin d'exécution, chaque frontière qui a réellement oscillé est proposée :
 
 ```
-INFO supervisor::telemetry: « cpu » : cran 36 <> 73 mesuré à 8,2 °C sur 4 bascules
-— `down` proposé 50 °C (actuel 57 °C, montée à 60 °C)
+INFO supervisor::telemetry: « cpu » : cran 0 <> 36 oscillant sur 10,0 °C
+(1 constat(s)) — `down` proposé 42 °C (actuel 51 °C, montée à 54 °C)
 ```
 
-Deux garde-fous, chacun appris à ses dépens :
-
-* une bascule survenue plus de 60 s après la précédente est attribuée à la
-  charge, pas au régulateur. C'est la mise en garde explicite d'Eurotherm pour
-  son « adaptive tune » — et c'est exactement le piège dans lequel une première
-  version de cette mesure est tombée ici : un profil de charge périodique
-  produisait cinq bascules dans *toutes* les variantes testées ;
-* la bande n'est **jamais rétrécie** : élargir retarde une descente, donc
-  refroidit ; l'inverse n'est pas vrai.
-
-Rien n'est appliqué automatiquement. Le programme mesure et propose, la
-configuration reste sous la main de l'utilisateur : un réglage écrit tout seul
-dans un fichier que personne ne relit est un réglage qu'on ne comprend plus.
+La bande n'est **jamais rétrécie** : élargir retarde une descente, donc
+refroidit ; l'inverse n'est pas vrai. Et rien n'est appliqué automatiquement :
+le programme mesure et propose, la configuration reste sous la main de
+l'utilisateur — un réglage écrit tout seul dans un fichier que personne ne
+relit est un réglage qu'on ne comprend plus.
 
 **Pourquoi pas d'apprentissage automatique ?** La littérature récente le fait :
 bandes mortes optimales calculées par programmation linéaire en nombres entiers,
