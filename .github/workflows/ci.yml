@@ -1,11 +1,11 @@
 name: CI
 
 # Intégration continue : compilation, tests, lint, documentation et audit des
-# dépendances. Les étapes *bloquantes* sont celles dont l'échec est toujours un
-# vrai défaut (tests, lint de correction, doc). Le formatage et le lint de style
-# restent **informatifs** ; le job `msrv` ne bloque pas non plus : il vérifie que
-# la version annoncée dans `Cargo.toml` compile encore, pour que le chiffre ne
-# soit pas une promesse en l'air. Voir docs/testing.md.
+# dépendances. Sont **bloquants** les contrôles dont l'échec est toujours un vrai
+# défaut : tests (stable et beta), clippy de correction et de code suspect,
+# documentation, formatage, et compilation avec la version minimale annoncée.
+# Seuls le lint de style (`clippy::pedantic`, `nursery`) et l'audit réseau
+# restent informatifs : des signaux, pas des verdicts. Voir docs/testing.md.
 
 on:
   push:
@@ -44,7 +44,6 @@ jobs:
   msrv:
     name: MSRV (1.85)
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.85.0
@@ -70,9 +69,8 @@ jobs:
         run: cargo clippy --all-targets -- -W clippy::pedantic -W clippy::nursery
 
   format:
-    name: Formatage (informatif)
+    name: Formatage
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

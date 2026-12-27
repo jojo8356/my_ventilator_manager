@@ -61,14 +61,14 @@ remplissent) et le drapeau d'arrêt (remis à zéro par `signals::reset`).
 | `test` (stable, beta) | oui | compilation, tests, doc testée |
 | `clippy` (correction) | oui | `clippy::correctness`, `clippy::suspicious` |
 | `docs` | oui | `cargo doc --document-private-items` |
-| `msrv` (1.85) | non | compile avec la version annoncée dans `Cargo.toml` |
-| `format` | non | `cargo fmt --check` |
+| `msrv` (1.85) | oui | compile avec la version annoncée dans `Cargo.toml` |
+| `format` | oui | `cargo fmt --check` |
 | `audit` | non | `cargo audit` sur les dépendances |
 
-Les jobs *informatifs* le sont volontairement : les passer en bloquant demande un
-premier passage `cargo fmt` / `cargo clippy --fix` sur une base propre. Tant que
-ce n'est pas fait, ils signalent sans bloquer — mieux vaut un signal honnête
-qu'un pipeline rouge en permanence.
+Deux jobs seulement restent *informatifs* : le lint de style, qui signale sans
+interdire, et l'audit, qui dépend du réseau. Les autres bloquent, et c'est
+délibéré : depuis que le formatage et la MSRV sont passés au vert, un retour au
+rouge y serait un vrai défaut, pas du bruit de fond.
 
 ## 5. Ce que les tests ne couvrent pas
 

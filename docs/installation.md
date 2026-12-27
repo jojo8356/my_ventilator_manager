@@ -40,6 +40,12 @@ cargo build --release
 sudo install -Dm755 target/release/ventilator-manager /usr/local/bin/ventilator-manager
 ```
 
+`Cargo.lock` est versionné avec le dépôt : il fige les versions exactes des
+dépendances. C'est lui qui rend l'exigence « Rust ≥ 1.85 » vérifiable, et qui
+garantit que le binaire compilé est précisément celui qu'a contrôlé
+`cargo audit`. Ne le supprimez pas, et ne lancez `cargo update` qu'en
+connaissance de cause.
+
 ## 4. Diagnostic avant le premier lancement
 
 ```bash
