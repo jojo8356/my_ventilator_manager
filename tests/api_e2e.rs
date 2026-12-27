@@ -53,10 +53,17 @@ fn http(addr: SocketAddr, request: &str) -> String {
         .expect("timeout");
     // Un serveur qui refuse (413) peut fermer avant la fin : l'erreur d'écriture
     // est normale et ne doit pas faire échouer le test.
-    let _ = stream.write_all(request.as_bytes());
+    let written = stream.write_all(request.as_bytes());
     let _ = stream.shutdown(Shutdown::Write);
     let mut response = String::new();
-    let _ = stream.read_to_string(&mut response);
+    let read = stream.read_to_string(&mut response);
+    if response.is_empty() {
+        // Connexion acceptée puis refermée sans un octet : défaut du serveur,
+        // pas du test. On veut le diagnostic exact (EOF, RST, délai dépassé).
+        eprintln!(
+            "réponse vide sur {addr} pour {request:?} — écriture {written:?}, lecture {read:?}"
+        );
+    }
     response
 }
 

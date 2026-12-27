@@ -12,7 +12,7 @@
 //! les tests) et d'échouer tôt si l'adresse est déjà prise.
 
 use std::net::{SocketAddr, TcpListener};
-use std::sync::Arc;
+use std::sync::{mpsc, Arc};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
@@ -73,14 +73,30 @@ pub fn serve(state: Arc<ApiState>, addr: SocketAddr) -> Result<ApiHandle> {
 
     let shared: Shared = state.shared.clone();
     let app = router::app(state);
+    // Le thread signale qu'il écoute : sans cela, un client qui se connecte
+    // aussitôt peut remplir la file d'attente du noyau avant que `axum::serve`
+    // ne soit entré dans sa boucle d'acceptation, et voir sa connexion close
+    // sans réponse. Un `serve` qui rend la main trop tôt est un piège à tests
+    // autant qu'un démarrage douteux en production.
+    let (ready_tx, ready_rx) = mpsc::channel::<()>();
     let join = thread::Builder::new()
         .name("vm-api".to_string())
-        .spawn(move || run_runtime(listener, app, shared))
+        .spawn(move || run_runtime(listener, app, shared, ready_tx))
         .context("démarrage du thread d'API")?;
+    if ready_rx.recv_timeout(Duration::from_secs(5)).is_err() {
+        // Ne pas joindre le thread : s'il n'a pas signalé, il peut être bloqué.
+        drop(join);
+        bail!("l'API n'a pas démarré son écoute sur {bound}");
+    }
     Ok(ApiHandle { addr: bound, join })
 }
 
-fn run_runtime(listener: TcpListener, app: axum::Router, shared: Shared) {
+fn run_runtime(
+    listener: TcpListener,
+    app: axum::Router,
+    shared: Shared,
+    ready: mpsc::Sender<()>,
+) {
     let runtime = match tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
@@ -100,6 +116,8 @@ fn run_runtime(listener: TcpListener, app: axum::Router, shared: Shared) {
                 return;
             }
         };
+        // L'écoute est en place : on peut rendre la main à l'appelant.
+        let _ = ready.send(());
         let shutdown = async move {
             loop {
                 if crate::signals::stop_requested() || stopping(&shared) {
