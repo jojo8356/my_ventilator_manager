@@ -24,6 +24,10 @@ use super::state::ApiState;
 use crate::supervisor::Shared;
 
 /// Poignée sur un serveur lancé.
+///
+/// `Debug` est requis par les tests (`Result::expect_err` sur un `serve` qui
+/// refuse de démarrer).
+#[derive(Debug)]
 pub struct ApiHandle {
     /// Adresse réellement écoutée (port effectif si on a demandé `:0`).
     pub addr: SocketAddr,
