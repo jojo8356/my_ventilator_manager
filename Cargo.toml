@@ -1,0 +1,28 @@
+[package]
+name = "ventilator-manager"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Gestionnaire de ventilateurs ThinkPad/hwmon : courbes, hystérésis, threads superviseurs"
+license = "MIT"
+readme = "README.md"
+keywords = ["fan", "thinkpad", "hwmon", "thermal", "acpi"]
+categories = ["hardware-support", "command-line-utilities"]
+
+[[bin]]
+name = "ventilator-manager"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0"
+clap = { version = "4.5", features = ["derive", "wrap_help"] }
+clap_complete = "4.5"
+env_logger = "0.11"
+log = "0.4"
+serde = { version = "1.0", features = ["derive"] }
+toml = "0.8"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

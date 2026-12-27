@@ -1,0 +1,33 @@
+[Unit]
+Description=ventilator-manager — régulation des ventilateurs (ThinkPad/hwmon)
+Documentation=man:ventilator-manager(8)
+After=systemd-modules-load.service
+ConditionPathExists=/proc/acpi/ibm/fan
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/ventilator-manager run --config /etc/ventilator-manager/config.toml
+ExecStop=/usr/local/bin/ventilator-manager restore --config /etc/ventilator-manager/config.toml
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+# SIGTERM déclenche l'arrêt propre (remise en mode automatique du BIOS/EC)
+KillSignal=SIGTERM
+
+# Priorité légèrement favorable : la régulation doit rester ponctuelle sous charge
+Nice=-5
+IOSchedulingClass=best-effort
+IOSchedulingPriority=2
+
+# Durcissement : le service écrit uniquement dans les attributs de ventilation
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=read-only
+ProtectSystem=strict
+ProtectKernelTunables=no
+ProtectControlGroups=yes
+ReadWritePaths=/sys/class/hwmon /sys/devices/platform/thinkpad_hwmon /proc/acpi/ibm
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

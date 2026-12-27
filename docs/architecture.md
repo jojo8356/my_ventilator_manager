@@ -1,0 +1,233 @@
+# Architecture du programme
+
+## 1. Vue d'ensemble
+
+```text
+                     ┌──────────────────────────────────────────────┐
+  config.toml ─────► │ Plan::build                                  │
+  (serde/toml)       │  • résolution des capteurs (motifs/alias)     │
+                     │  • association ventilateur ↔ backend          │
+                     │  • regroupement par politique identique       │
+                     └───────────────┬──────────────────────────────┘
+                                     │ Plan { policies, specs, groups }
+                                     ▼
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │ supervisor::run                                                         │
+   │                                                                         │
+   │  thread « vm-sampler »            Shared = Arc<(Mutex<State>,Condvar)>  │
+   │  ┌──────────────────┐   seq+1     ┌────────────────────────────────┐    │
+   │  │ capteurs + charge│ ──────────► │ sample: Option<Sample>         │    │
+   │  │ (period 750 ms)  │ notify_all  │ stop: bool                     │    │
+   │  └──────────────────┘             └───────┬────────────────────────┘    │
+   │                                           │ attente bloquante           │
+   │        ┌──────────────────────────────────┴─────────────────────┐       │
+   │        ▼                                                        ▼       │
+   │  thread « vm-fan-0 »                                     « vm-fan-1 »    │
+   │  ┌─────────────────────────────┐         ┌─────────────────────────────┐ │
+   │  │ Runtime (par ventilateur)   │         │ Runtime                      │ │
+   │  │ fuse → lissage → courbe     │   ...   │ ...                          │ │
+   │  │ → garde-fous → write(2)     │         │                              │ │
+   │  └──────────────┬──────────────┘         └──────────────┬───────────────┘ │
+   │                 ▼                                        ▼               │
+   │        Tel: Arc<Vec<FanTel>> (atomiques, sans verrou)                    │
+   │                                                                          │
+   │ boucle principale : liveness, redémarrages (backoff), quarantaine,       │
+   │                     résumé périodique, signaux, arrêt propre             │
+   └─────────────────────────────────────────────────────────────────────────┘
+```
+
+## 2. Modules
+
+| Fichier | Lignes (env.) | Responsabilité | E/S ? |
+|---|---|---|---|
+| `src/main.rs` | 480 | sous-commandes, journalisation, codes de sortie | oui |
+| `src/cli.rs` | 150 | définition clap (globales + sous-commandes) | non |
+| `src/config.rs` | 470 | TOML, validation, courbes, profils, `gen-config` | lecture fichier |
+| `src/curve.rs` | 380 | courbes, hystérésis, pentes, conversion cran ↔ PWM | non |
+| `src/controller.rs` | 470 | fusion, lissage, anticipation, garde-fous → consigne | non |
+| `src/sensors.rs` | 350 | découverte `hwmon`/`thermal`, motifs, charge CPU | oui |
+| `src/backend.rs` | 430 | `FanBackend` : tpacpi, hwmon, mock | oui |
+| `src/devices.rs` | 340 | détection, `DeviceSpec` réouvrable, diagnostic | oui |
+| `src/supervisor.rs` | 1050 | threads, supervision, `Restorer`, télémétrie | oui |
+| `src/monitor.rs` | 200 | affichage temps réel (lecture seule) | oui |
+| `src/calibrate.rs` | 260 | balayage consigne → régime, courbe proposée | oui |
+| `src/mock.rs` | 180 | modèle thermique simulé | non |
+| `src/signals.rs` | 60 | SIGINT/SIGTERM → `AtomicBool` | oui |
+| `src/util.rs` | 200 | sysfs/procfs, verrous, conversions | oui |
+
+Règle de dépendance : `curve` et `controller` **n'importent ni `backend` ni
+`util`**. La logique de décision est donc testable sans matériel, et le
+`unsafe`/les E/S sont concentrés dans `util`, `signals` et `backend`.
+
+## 3. Threads : combien, pourquoi, et à quel coût
+
+| Thread | Nombre | Rôle | Réveils |
+|---|---|---|---|
+| superviseur | 1 (principal) | liveness, redémarrages, arrêt propre | 5/s (boucle 200 ms) |
+| échantillonneur | 1 | lit tous les capteurs, publie un `Sample` | 1,3/s (`poll_interval_ms`) |
+| actionneur | 1 par **groupe de politiques** | évalue et écrit les consignes | 1,3/s par groupe |
+
+Total typique sur un T560 : **3 threads**, ~8 réveils par seconde, moins de 1 % de
+CPU, quelques centaines de Kio de RSS. Les threads sont nommés (`vm-sampler`,
+`vm-fan-0`, …) pour que `htop -H` et `gdb` restent lisibles.
+
+### Pourquoi un seul échantillonneur ?
+
+Deux actionneurs qui lisent les capteurs séparément peuvent voir des valeurs
+incohérentes (et des horodatages différents) : les ventilateurs « pompent » alors
+en opposition de phase. Avec un échantillonneur unique, chaque cycle possède un
+`seq` et un `at_ms` communs : **toutes les décisions sont prises sur la même
+photographie thermique**.
+
+### Pourquoi un thread par *groupe de politiques*, et non par ventilateur ?
+
+`Policy::group_key()` calcule une empreinte de la politique (courbe, capteurs,
+lissage, bornes, garde-fous). Deux ventilateurs identiques partagent un thread :
+
+* deux fois moins de réveils et de verrous ;
+* impossible de les désynchroniser (ils écrivent la même consigne au même
+  instant) ;
+* à l'inverse, deux politiques **différentes** ont chacune leur thread, donc un
+  `write(2)` lent sur un EC ne retarde pas l'autre ventilateur.
+
+Sur un T560 (un seul ventilateur) cela donne un groupe ; sur une machine de
+bureau à 6 ventilateurs avec 3 politiques distinctes, 3 threads au lieu de 6.
+
+### Synchronisation
+
+* `Arc<(Mutex<SharedState>, Condvar)>` : un seul verrou pour l'échantillon et le
+  drapeau d'arrêt. Les threads **dorment** dans `Condvar::wait_timeout` ; il n'y a
+  aucune scrutation active et l'arrêt est immédiat (`notify_all`).
+* `Arc<Vec<FanTel>>` : télémétrie en atomiques (`pwm`, `rpm`, `temp_milli`,
+  `reason`, `writes`, `errors`…) lue sans verrou par le résumé périodique.
+* Les verrous ignorent l'empoisonnement (`util::lock`) : un thread qui panique ne
+  peut pas bloquer la remise en mode automatique.
+
+## 4. Chaîne de décision
+
+```text
+capteurs ──► fuse() ──► + offset ──► TempTracker ──► curve::advance() ──► bornes
+             (max)                   (EMA + pente)    (hystérésis,        min/max
+                                                        résidence, pente)
+   ──► kick ──► rpm_guard ──► Target { pwm, index, temp, reason }
+```
+
+1. **`fuse`** — maximum des capteurs sélectionnés, valeurs non finies ou hors
+   `[-10, 150] °C` ignorées. Aucun capteur lisible ⇒ pas de nouvelle consigne
+   (on **conserve** la précédente plutôt que de mettre 0).
+2. **`TempTracker::update`** — lissage exponentiel à constante de temps
+   indépendante de la période (`α = 1 − e^(−Δt/τ)`), puis pente lissée
+   (`0,6·pente + 0,4·pente_instantanée`) et anticipation bornée à +6 °C.
+3. **`curve::advance`** — montée immédiate vers le palier cible (bornée par
+   `max_step_up`), descente seulement sous le seuil `down` **et** après
+   `min_dwell_ms`.
+4. **Bornes** `[min_pwm, max_pwm]`, **coup de fouet** si l'on repart de 0,
+   **garde tachymétrique** si `rpm == 0` trois cycles de suite alors que la
+   consigne est ≥ 40.
+5. **Garde-fous** évalués **avant** la courbe : `temp ≥ emergency_c` ⇒ dernier
+   palier ; `temp ≥ panic_c` ⇒ `max_pwm` (voire `full-speed` via `restore`/
+   `calibrate` si l'utilisateur le décide).
+
+Chaque consigne porte une `Reason` (`Steady`, `Up`, `Down`, `Emergency`, `Panic`,
+`Kick`, `RpmGuard`, `Clamp`, `Anticipation`) journalisée en `debug!` et exposée
+dans la télémétrie : on peut donc expliquer *pourquoi* le ventilateur a accéléré,
+pas seulement constater qu'il l'a fait.
+
+## 5. Écriture matérielle : cache et réécriture
+
+* On n'écrit que si la consigne change (`last_written_pwm`) ;
+* on réécrit quand même toutes les `refresh_ms` (10 s par défaut) pour nourrir le
+  watchdog `thinkpad_acpi` (sinon le noyau reprend la main après 120 s) [1] ;
+* toutes les 5 s, on relit le mode réel : si le firmware est repassé en `auto`
+  (typiquement après une reprise de veille), le cache est invalidé et la consigne
+  est réappliquée au cycle suivant, avec un avertissement dans le journal ;
+* 3 erreurs d'écriture consécutives ⇒ `set_auto()` puis sortie du thread (le
+  superviseur décide de relancer ou de mettre en quarantaine).
+
+## 6. Modes de défaillance et réactions
+
+| Panne | Détection | Réaction |
+|---|---|---|
+| capteur muet | `read_all()` renvoie `None` | consigne conservée, compteur d'erreurs, avertissement |
+| capteurs figés (valeur constante) | `sampler_hb` plus vieux que 3 × `sensor_stale_ms` | avertissement explicite |
+| thread échantillonneur mort | `sampler_alive == false` | arrêt de sécurité : `Err`, remise en `auto` via `Restorer` |
+| thread actionneur mort | `JoinHandle::is_finished()` | redémarrage avec backoff exponentiel (×2, plafond 5 s) |
+| actionneur qui échoue en boucle | compteur de tentatives > `max_restarts` | quarantaine : `set_auto()` + journal `error!` |
+| écriture refusée (droits, `fan_control=0`) | `write(2)` en erreur | 3 essais, puis `set_auto()` et message d'aide |
+| ventilateur bloqué (0 tr/min) | `rpm_guard` | +1 cran jusqu'à `max_pwm` |
+| surchauffe | `emergency_c` / `panic_c` | dernier palier / plein régime |
+| `kill -9` | — | le watchdog matériel rend la main à l'EC en ≤ 120 s [1] |
+| `Ctrl-C` / `SIGTERM` | handler → `AtomicBool` | arrêt des threads, `Restorer::drop` ⇒ `auto` |
+| reprise de veille | mode relu = `auto` | cache invalidé, contrôle réappliqué |
+
+## 7. Les trois étages de sécurité
+
+1. **Logiciel** : bornes d'urgence/panique, garde tachymétrique, clamp
+   `[min_pwm, max_pwm]`, refus de toute température aberrante.
+2. **RAII** : `Restorer` rend la main au BIOS sur *toute* sortie de portée
+   (`?`, `panic` géré par le hook, signal) ; `--dry-run` ne touche jamais au
+   matériel.
+3. **Matériel** : watchdog `thinkpad_acpi` armé à 120 s ; même un
+   `kill -9`/`systemd` qui tue brutalement aboutit à un niveau sûr choisi par
+   l'EC.
+
+## 8. CLI
+
+| Commande | Rôle | Écrit ? |
+|---|---|---|
+| `list` | inventaire matériel + capteurs + backends | non |
+| `monitor` | suivi temps réel (`--json`, `-n`) | non |
+| `run` | régulation (`--profile`, `--duration`, `--once`, `--simulate`, `--dry-run`) | oui |
+| `calibrate` | table cran → régime, courbe proposée | oui |
+| `restore` | remise en `auto` + désarmement du watchdog | oui |
+| `check` | diagnostic complet (droits, module, config, tachymètre) | non (test d'écriture idempotent) |
+| `gen-config` | écrit la configuration d'exemple | fichier |
+| `completions` | complétions bash/zsh/fish | non |
+
+Options globales : `-v/-q` (verbosité), `-c FICHIER`, `--dry-run`, `--simulate`,
+`--json`.
+
+## 9. Configuration
+
+Hiérarchie de recherche : `--config` ➜ `/etc/ventilator-manager/config.toml` ➜
+`./config/ventilator-manager.toml` ➜ configuration embarquée (`include_str!`).
+
+`deny_unknown_fields` est activé : une faute de frappe (`curvee = "silent"`)
+produit une erreur explicite au démarrage plutôt qu'un réglage silencieusement
+ignoré. Les températures acceptent indifféremment `92` et `92.5` (désérialisation
+via un type `Int`/`Float` non taggé).
+
+Validation : noms uniques, `min_pwm ≤ max_pwm`, `emergency_c < panic_c`,
+`panic_c ≤ 110 °C`, courbes monotones, `down ≤ up`, courbe référencée existante,
+`poll_interval_ms ≥ 100`.
+
+## 10. Extension
+
+* **Nouveau backend** (ex. `nbfc`, `dell_smm`, EC Acer) : implémenter
+  `FanBackend` (7 méthodes), ajouter une variante `DeviceSpec` et un bras dans
+  `detect_devices`. Rien d'autre ne change.
+* **Nouvelle politique** : soit une courbe dans le TOML, soit un profil nommé
+  dans `curve::builtin`.
+* **Nouvelle métrique d'entrée** (charge GPU, puissance package via RAPL) :
+  ajouter le champ à `Sample`, l'alimenter dans `sampler_main`, l'utiliser dans
+  `controller::evaluate` — toujours sans E/S dans le contrôleur.
+
+## 11. Tests
+
+```bash
+cargo test           # 35+ tests unitaires, aucun privilège requis
+cargo run -- run --simulate --once     # fumée : monde simulé, 1 cycle
+cargo run -- monitor --simulate -n 5   # affichage sans matériel
+cargo run -- check                     # diagnostic réel (lecture)
+```
+
+Les tests couvrent : conversion cran ↔ PWM, monotonie des courbes, hystérésis,
+temps de résidence, pentes, fusion des capteurs, garde-fous, coup de fouet, garde
+tachymétrique, regroupement des politiques, rejet des configurations invalides,
+modèle thermique simulé.
+
+## 12. Références
+
+Voir [`docs/ventilateurs-optimisation.md`](ventilateurs-optimisation.md) §10 pour
+les sources (documentation noyau `thinkpad-acpi`, ArchWiki, `thinkfan.conf(5)`,
+ARK Intel, Notebookcheck).
