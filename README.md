@@ -99,10 +99,9 @@ ventilator-manager run --simulate --once
 sudo ventilator-manager run --dry-run --duration 20
 sudo ventilator-manager run --once
 
-# 4. service
-sudo ventilator-manager gen-config --path /etc/ventilator-manager/config.toml
-sudo cp systemd/ventilator-manager.service /etc/systemd/system/
-sudo systemctl enable --now ventilator-manager
+# 4. service permanent (root, au démarrage) : binaire, config, option noyau, unité
+sudo ./install.sh
+systemctl status ventilator-manager --no-pager
 ```
 
 Documentation détaillée : [`docs/installation.md`](docs/installation.md).
@@ -136,6 +135,7 @@ Options globales : `-v/-vv` (debug/trace), `-q`, `-c FICHIER`, `--dry-run`,
 | [`docs/ventilateurs-optimisation.md`](docs/ventilateurs-optimisation.md) | état de l'art de l'optimisation des ventilateurs : 16 règles justifiées, pièges, courbes, protocole de validation, sources |
 | [`docs/architecture.md`](docs/architecture.md) | architecture du programme : modules, threads, algorithmes, modes de défaillance, extension |
 | [`docs/installation.md`](docs/installation.md) | installation Debian, systemd, veille/reprise, dépannage |
+| [`docs/service.md`](docs/service.md) | service permanent : ce qui survit au reboot, drop-ins, mise à jour |
 | [`docs/api.md`](docs/api.md) | API interne HTTP/JSON : routes, sécurité, exemples `curl`/`jq`/Python |
 | [`docs/testing.md`](docs/testing.md) | niveaux de tests, carte des tests, CI, ce qui n'est pas couvert |
 | [`docs/threat-model.md`](docs/threat-model.md) | modèle de menaces : actifs, frontières, contre-mesures, limites |

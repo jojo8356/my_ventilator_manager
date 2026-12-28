@@ -4,7 +4,9 @@ name: CI
 # dépendances. Sont **bloquants** les contrôles dont l'échec est toujours un vrai
 # défaut : tests (stable et beta), clippy de correction et de code suspect,
 # documentation, formatage, et compilation avec la version minimale annoncée.
-# La compilation ne doit produire aucun avertissement. Seuls le lint de style
+# Le script d'installation est vérifié à blanc (syntaxe POSIX, idempotence,
+# désinstallation). La compilation ne doit produire aucun avertissement. Seuls le
+# lint de style
 # (`clippy::pedantic`, `nursery`) et l'audit réseau restent informatifs : des
 # signaux, pas des verdicts. Voir docs/testing.md.
 
@@ -110,6 +112,21 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo doc --no-deps --document-private-items
+
+  # Le script d'installation s'exécute en root sur la machine de l'utilisateur :
+  # on vérifie sa syntaxe POSIX et son comportement à blanc (PREFIX), sinon il ne
+  # serait testé nulle part avant d'être lancé en production.
+  install:
+    name: Script d'installation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntaxe POSIX
+        run: |
+          sh -n install.sh
+          sh -n tests/install-smoke.sh
+      - name: Installation, idempotence et désinstallation à blanc
+        run: ./tests/install-smoke.sh
 
   audit:
     name: Audit des dépendances (informatif)

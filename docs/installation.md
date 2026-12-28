@@ -91,7 +91,19 @@ n'est **pas** armé et rien n'est rendu au BIOS à la sortie. Le mode est donc
 réellement inerte — c'est ce qui en fait le premier essai sûr sur une machine en
 production.
 
-## 6. Service systemd
+## 6. Service permanent (root, au démarrage)
+
+```bash
+sudo ./install.sh
+```
+
+Le script installe le binaire, la configuration `/etc/ventilator-manager/config.toml`
+(si elle n'existe pas déjà), l'option noyau `fan_control=1`, l'unité systemd, puis
+l'active et affiche son état. Idempotent ; `--uninstall` rend le ventilateur au
+BIOS et retire binaire et unité. Ce que « permanent » exige exactement, les
+drop-ins, la mise à jour et le dépannage : [`service.md`](service.md).
+
+Les mêmes étapes à la main :
 
 ```bash
 sudo ventilator-manager gen-config --path /etc/ventilator-manager/config.toml
@@ -101,13 +113,11 @@ sudo systemctl enable --now ventilator-manager
 journalctl -u ventilator-manager -f
 ```
 
-Le service :
-
-* démarre après le chargement des modules ;
-* `ExecStop` exécute `restore` (double sécurité en plus du `Drop` du programme) ;
-* supporte le redémarrage automatique en cas d'échec ;
-* durcit un minimum l'accès au système (`ProtectSystem=strict` +
-  `ReadWritePaths` sur les seuls chemins nécessaires).
+L'unité démarre après le chargement des modules, exécute `restore` à l'arrêt
+(double sécurité en plus du `Drop` du programme), redémarre en cas d'échec
+(5 essais maximum, pour éviter une boucle de redémarrages au démarrage) et
+durcit l'accès au système (`ProtectSystem=strict` + `ReadWritePaths` sur les
+seuls chemins nécessaires).
 
 ### Reprise après veille
 
@@ -138,12 +148,11 @@ sudo ventilator-manager run --profile balanced      # défaut
 sudo ventilator-manager run --profile performance   # compilation, VM, export
 ```
 
-Pour figer un profil dans le service :
+Pour figer un profil dans le service, passez par un drop-in (`install.sh` et un
+`git pull` ne le touchent pas) :
 
 ```bash
-sudo sed -i 's|^ExecStart=.*|ExecStart=/usr/local/bin/ventilator-manager run -c /etc/ventilator-manager/config.toml --profile silent|' \
-  /etc/systemd/system/ventilator-manager.service
-sudo systemctl daemon-reload && sudo systemctl restart ventilator-manager
+sudo systemctl edit ventilator-manager   # y ajouter --profile silent, voir service.md
 ```
 
 ## 8. Calibrer sur *votre* ventilateur
@@ -162,9 +171,7 @@ extrait `[curves.xxx]` à coller dans la configuration.
 ## 9. Désinstallation / retour à l'état d'origine
 
 ```bash
-sudo systemctl disable --now ventilator-manager
-sudo ventilator-manager restore          # level auto + watchdog 0
-sudo rm /etc/systemd/system/ventilator-manager.service
+sudo ./install.sh --uninstall   # arrêt, restore (level auto + watchdog 0), retrait
 sudo rm /etc/modprobe.d/thinkpad_acpi.conf   # facultatif : garde le contrôle manuel
 ```
 

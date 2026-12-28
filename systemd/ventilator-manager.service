@@ -3,6 +3,11 @@ Description=ventilator-manager — régulation des ventilateurs (ThinkPad/hwmon)
 Documentation=man:ventilator-manager(8)
 After=systemd-modules-load.service
 ConditionPathExists=/proc/acpi/ibm/fan
+# Si le matériel n'est pas prêt (module absent, fan_control=0), inutile de
+# redémarrer en boucle : au-delà de 5 essais en une minute, systemd s'arrête et
+# l'état reste lisible dans `systemctl status`.
+StartLimitIntervalSec=60
+StartLimitBurst=5
 
 [Service]
 Type=simple
