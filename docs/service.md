@@ -122,6 +122,26 @@ ExecStart=/usr/local/bin/ventilator-manager run --config /etc/ventilator-manager
 
 Puis `sudo systemctl daemon-reload && sudo systemctl restart ventilator-manager`.
 
+### Quelle courbe tourne réellement ?
+
+La courbe vient de la configuration, pas de l'unité : un service lancé sans
+`--profile` suit `curve = "…"` du fichier installé (défaut `balanced`), et
+`journalctl` l'annonce au démarrage (`courbe « balanced » (8 niveaux)`). Pour
+savoir ce qui tourne vraiment, sans lire le fichier :
+
+```bash
+curl -s 127.0.0.1:7654/config | jq '.fans[0].curve'      # la courbe effective
+curl -s 127.0.0.1:7654/config \
+  | jq '.curves.balanced.levels[] | {pwm, up_c, down_c}'   # ses crans, tels quels
+```
+
+Changer de courbe est un simple changement de configuration — pas de rechargement
+à chaud : `sudoedit /etc/ventilator-manager/config.toml` puis
+`sudo systemctl restart ventilator-manager`. Une courbe peut aussi être redéfinie
+sur place (`[curves.balanced] levels = …`), ce qui garde le nom sans garder les
+seuils : voir `docs/ventilateurs-optimisation.md` §6 pour les bandes à préférer
+si la télémétrie montre des changements de sens.
+
 Les réglages de régulation (courbes, `down`, bandes) vivent dans
 `/etc/ventilator-manager/config.toml`, pas dans l'unité : les modifier ne
 demande qu'un `restart`.
