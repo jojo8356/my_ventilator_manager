@@ -79,6 +79,8 @@ install_service() {
         printf 'existante, conservée telle quelle\n'
     else
         "$BINDIR/ventilator-manager" gen-config --path "$ETCDIR/config.toml"
+        [ -f "$ETCDIR/config.toml" ] ||
+            die "gen-config n'a pas écrit $ETCDIR/config.toml"
         chmod 0644 "$ETCDIR/config.toml"
     fi
 
@@ -123,7 +125,7 @@ install_service() {
     printf 'activé : %s\n' "$(systemctl is-enabled ventilator-manager.service)"
     printf 'actif  : %s\n' "$(systemctl is-active ventilator-manager.service)"
     [ "$(systemctl is-active ventilator-manager.service)" = active ] ||
-        warn "service inactif : journalctl -u ventilator-manager -n 30 --no-pager"
+        warn "service inactif : sudo journalctl -u ventilator-manager -n 30 --no-pager"
 
     say "état"
     if [ ! -e /proc/acpi/ibm/fan ]; then
@@ -132,8 +134,9 @@ install_service() {
     if [ "$(cat /sys/module/thinkpad_acpi/parameters/fan_control 2>/dev/null)" != "Y" ]; then
         warn "fan_control=0 pour l'instant : l'option sera prise en compte au prochain démarrage"
     fi
-    printf 'journal : journalctl -u ventilator-manager -b\n'
-    printf 'API    : curl -s 127.0.0.1:7654/status\n'
+    printf 'journal : sudo journalctl -u ventilator-manager -b\n'
+    printf 'API      : curl -s 127.0.0.1:7654/status\n'
+    printf 'sans root: curl -s 127.0.0.1:7654/logs?limit=50 | jq -r .lines[].msg\n'
 }
 
 case ${1:-} in
