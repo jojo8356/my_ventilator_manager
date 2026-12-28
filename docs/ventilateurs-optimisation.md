@@ -245,6 +245,30 @@ levels = [
 ]
 ```
 
+La règle vaut pour n'importe quelle courbe, pas seulement `silent` — c'est même
+la courbe par défaut du dépôt (`balanced`) qui est la plus exposée, parce qu'elle
+démarre plus bas et demande donc deux crans de plus à température égale :
+
+```toml
+[curves.balanced]
+levels = [
+    [0, 0, 46],
+    [40, 50, 42],
+    [73, 56, 48],
+    [110, 62, 54],
+    [146, 68, 60],
+    [182, 74, 66],
+    [219, 80, 72],
+    [255, 86, 78],
+]
+```
+
+À température égale, `balanced` et `silent` ne demandent pas le même régime : à
+58 °C, `balanced` tient le cran 2 (PWM 73, ~3 400 tr/min) alors que `silent`
+demande le cran 1 (PWM 36, ~2 900 tr/min) jusqu'à 60 °C. Le profil par défaut
+d'un service est donc un choix acoustique, pas un détail — et c'est la
+configuration qui le porte, pas l'unité systemd.
+
 Et, sur une machine qui ne tient pas le repos à l'arrêt (repos au-dessus de
 45 °C), un plancher pour ne pas repasser par 0 tr/min :
 
