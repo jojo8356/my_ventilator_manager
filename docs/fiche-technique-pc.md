@@ -173,6 +173,9 @@ correspond à cette famille de dalles (le 3K, lui, est un Panasonic
 > `thinkpad` mais **reste à 0** s'il n'y a pas de second ventilateur — ce n'est pas
 > une panne. Le T560 n'a qu'un ventilateur. [noyau]
 
+Qui décide, et ce que le noyau peut réellement faire de ce ventilateur : voir
+[`linux-et-ventilateurs.md`](linux-et-ventilateurs.md).
+
 ### 8.2 Ce que le firmware sait faire (et pas plus)
 
 La documentation du noyau est la source de vérité ici [noyau] :

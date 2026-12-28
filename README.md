@@ -132,6 +132,7 @@ Options globales : `-v/-vv` (debug/trace), `-q`, `-c FICHIER`, `--dry-run`,
 | Document | Contenu |
 |---|---|
 | [`docs/fiche-technique-pc.md`](docs/fiche-technique-pc.md) | fiche complète de la machine (T560) : CPU, mémoire, écran, batteries, **ventilateur et FRU**, interfaces noyau, points à confirmer, sources |
+| [`docs/linux-et-ventilateurs.md`](docs/linux-et-ventilateurs.md) | qui gère le ventilateur par défaut (l'EC, pas Linux), ce que le noyau peut et ne peut pas faire, comment vérifier |
 | [`docs/ventilateurs-optimisation.md`](docs/ventilateurs-optimisation.md) | état de l'art de l'optimisation des ventilateurs : 16 règles justifiées, pièges, courbes, protocole de validation, sources |
 | [`docs/architecture.md`](docs/architecture.md) | architecture du programme : modules, threads, algorithmes, modes de défaillance, extension |
 | [`docs/installation.md`](docs/installation.md) | installation Debian, systemd, veille/reprise, dépannage |
