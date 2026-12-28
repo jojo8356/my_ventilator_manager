@@ -31,8 +31,41 @@ Vérification immédiate :
 systemctl is-enabled ventilator-manager   # enabled
 systemctl is-active ventilator-manager    # active
 systemctl status ventilator-manager --no-pager
-journalctl -u ventilator-manager -b --no-pager | tail -20
+sudo journalctl -u ventilator-manager -b --no-pager | tail -20
 curl -s 127.0.0.1:7654/status | jq '.fan[0] | {temp_c, pwm, rpm, reason}'
+```
+
+## Lire le journal (et pourquoi il paraît vide)
+
+Sur Debian, le journal système n'est lisible que par **root** et les membres du
+groupe `adm`. Un `journalctl -u ventilator-manager` lancé en simple utilisateur
+n'affiche donc pas « rien à signaler » mais :
+
+```text
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+-- No entries --
+```
+
+`-- No entries --` veut dire *pas le droit de lire*, pas *le service n'écrit
+rien*. Trois façons de voir les lignes :
+
+```bash
+sudo journalctl -u ventilator-manager -b --no-pager | tail -20   # root, ponctuel
+sudo usermod -aG adm "$USER"     # permanent, effectif après reconnexion
+curl -s '127.0.0.1:7654/logs?limit=50' | jq -r '.lines[].msg'    # sans privilège
+```
+
+La troisième est celle du démon lui-même : `/logs` sert son tampon circulaire
+(2000 dernières lignes, `?level=warn` pour filtrer) sans passer par journald —
+pratique pour un relevé de dix minutes, et c'est déjà du JSON.
+
+Dernier piège, pour un relevé qu'on veut garder : sans `/var/log/journal`,
+systemd garde son journal en mémoire (`/run`) et **le perd au redémarrage**.
+`-b` ne remonte alors que le démarrage courant. Pour conserver l'historique :
+
+```bash
+sudo mkdir -p /var/log/journal && sudo systemd-tmpfiles --create --prefix /var/log/journal
 ```
 
 ## Vérifier que c'est vraiment permanent
@@ -44,7 +77,7 @@ bien ? ». Le seul essai honnête est un reboot :
 sudo reboot
 # après redémarrage, sans rien lancer à la main :
 systemctl is-active ventilator-manager         # active
-journalctl -u ventilator-manager -b | head -5  # démarrage de ce boot
+sudo journalctl -u ventilator-manager -b | head -5  # démarrage de ce boot
 sensors | grep -i fan                          # un régime tenu, pas 0
 ```
 
@@ -98,7 +131,7 @@ demande qu'un `restart`.
 ```bash
 git pull
 sudo ./install.sh          # recompile si besoin, réinstalle, redémarre si actif
-journalctl -u ventilator-manager -b --no-pager | tail -5
+sudo journalctl -u ventilator-manager -b --no-pager | tail -5
 ```
 
 `install.sh` détecte si le service tournait déjà et le redémarre : sans cela,
@@ -130,8 +163,9 @@ find /tmp/essai -type f        # tout est écrit sous /tmp/essai
 
 | Symptôme | Cause | Solution |
 |---|---|---|
-| `actif : inactive` juste après l'installation | binaire qui sort en erreur (droits, config) | `journalctl -u ventilator-manager -n 30 --no-pager` |
+| `actif : inactive` juste après l'installation | binaire qui sort en erreur (droits, config) | `sudo journalctl -u ventilator-manager -n 30 --no-pager` |
 | `level 1 refusé par thinkpad_acpi` | `fan_control=0` | l'option n'est lue qu'au chargement du module : redémarrer |
 | `inactive (dead)` après reboot | `/proc/acpi/ibm/fan` absent au démarrage | voir « Vérifier que c'est vraiment permanent » |
 | le service redémarre en boucle | matériel incompatible, configuration invalide | `StartLimitBurst=5` l'arrête au bout de 5 essais : lire le journal |
-| le journal ne montre rien | mauvais utilisateur/terminal | `journalctl -u ventilator-manager -b`, pas `~/.xsession-errors` |
+| `-- No entries --` alors que le service tourne | journal lisible par root et `adm` seulement | `sudo journalctl`, ou `curl -s '127.0.0.1:7654/logs?limit=50'` |
+| l'historique disparaît au reboot | journal volatil (pas de `/var/log/journal`) | voir « Lire le journal » |

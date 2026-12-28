@@ -110,7 +110,7 @@ sudo ventilator-manager gen-config --path /etc/ventilator-manager/config.toml
 sudo cp systemd/ventilator-manager.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now ventilator-manager
-journalctl -u ventilator-manager -f
+sudo journalctl -u ventilator-manager -f
 ```
 
 L'unité démarre après le chargement des modules, exécute `restore` à l'arrêt
