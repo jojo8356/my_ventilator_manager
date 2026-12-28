@@ -66,6 +66,7 @@ remplissent) et le drapeau d'arrêt (remis à zéro par `signals::reset`).
 | `docs` | oui | `cargo doc --document-private-items` |
 | `msrv` (1.85) | oui | compile avec la version annoncée dans `Cargo.toml` |
 | `format` | oui | `cargo fmt --check` |
+| `install` | oui | `install.sh` : syntaxe POSIX, installation à blanc, idempotence, désinstallation |
 | `audit` | non | `cargo audit` sur les dépendances |
 
 Les jobs qui vérifient le code recompilent le crate avant de mesurer
@@ -73,6 +74,13 @@ Les jobs qui vérifient le code recompilent le crate avant de mesurer
 restaurer des artefacts plus récents que les sources : `cargo` ne compile rien,
 et un contrôle d'avertissement réussit sans avoir rien regardé — constaté sur ce
 dépôt, 3 s au lieu de 60 s, avec un avertissement bien présent dans le code.
+
+Le job `install` exécute `tests/install-smoke.sh` : `PREFIX` redirige l'installation
+dans un dossier temporaire et le binaire est remplacé par un bouchon, donc rien de
+réel n'est installé. Il vérifie la syntaxe, l'arborescence écrite, qu'une
+configuration existante survit à un second passage, et que `--uninstall` retire
+binaire et unité en gardant la configuration. Ce qui n'est **pas** couvert : le
+chemin `systemctl` (pas de systemd dans le conteneur CI) et le matériel réel.
 
 Deux jobs seulement restent *informatifs* : le lint de style, qui signale sans
 interdire, et l'audit, qui dépend du réseau. Les autres bloquent, et c'est
